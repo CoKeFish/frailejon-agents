@@ -1,6 +1,10 @@
-> frailejon-agents@0.1.0 smoke
-> ctg smoke --network testnet --source deployer
+# SLA_ESCROW_V2=1 npm run smoke   (config expects version 2)
 ℹ Network: testnet (flag)
 ✔ sla_escrow.version
 ✔ sla_escrow.stats
 ✔ Smoke passed (2 reads)
+# npm run smoke without SLA_ESCROW_V2 (config expects version 1) against the v2 contract: must fail
+ℹ Network: testnet (flag)
+✖ sla_escrow.version — expect failed
+ℹ   got: 2
+✔ sla_escrow.stats

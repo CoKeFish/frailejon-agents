@@ -1,0 +1,32 @@
+17:49:08 agent GCUZ6IR7OIDQK2F4KIO334PS5UWVKV24N44A2ZURT5POWWUHAKYNYAX5 · cap $0.02 · 16 calls every 5000ms
+17:49:17 #1 USD/COP 3511.155037 sla=ok refund=0% paid tx a5e61015624b1a08321dc0e9e7f5e55a225fa3ddd3955b4baa98c11bd81eaf29
+17:49:32 #2 USD/COP 3511.155037 sla=slow refund=25% paid tx 3b457f1091e3b927e92eba22c5753520105c2ed516462c19a5278fcb16353724
+17:49:32    ↳ receipt #1 Settled on CDJSB3SJ… refund 0% responseMatches=true
+17:49:42 #3 USD/COP 3511.155037 sla=stale refund=50% paid tx ad886c2af348717c361ae6ee6d6b9f1ca515c60f3a669bb249be1ee03bffcc28
+17:49:57 #4 USD/COP 3511.155037 sla=ok refund=0% paid tx a46b9856ef36c1effe3eddcb4a07ef012bedeaa2fc1e014a5a3508cf52bf361c
+17:49:58    ↳ receipt #2 Settled on CDJSB3SJ… refund 25% responseMatches=true
+17:49:58    ↳ receipt #3 Settled on CDJSB3SJ… refund 50% responseMatches=true
+17:50:13 #5 USD/COP 3511.155037 sla=ok refund=0% paid tx 8eeda2c19725926f86e1c0869f13db0af3277eb4b13d0de453cf10f802d06ec5
+17:50:27 #6 USD/COP 3511.155037 sla=ok refund=0% paid tx 89ca0ee6cfd369605d59b3c0a7939da81d335fd664cfc1465f0e3042ba336c0f
+17:50:28    ↳ receipt #5 Settled on CDJSB3SJ… refund 0% responseMatches=true
+17:50:43 #7 USD/COP 3511.155037 sla=slow refund=25% paid tx beda3b72e639aea8108ec401bc4aa173997fe32d998be51af2ef2867de8f2d51
+17:50:43    ↳ receipt #6 Settled on CDJSB3SJ… refund 0% responseMatches=true
+17:50:57 #8 USD/COP 3511.155037 sla=stale refund=50% paid tx cc70fde3bdf811207447c7c14655673a39a249a3884d53d91a99a415ac305ce0
+17:50:58    ↳ receipt #7 Settled on CDJSB3SJ… refund 25% responseMatches=true
+17:51:12 #9 USD/COP 3511.155037 sla=ok refund=0% paid tx 9f5836043f31e79e92169520069c87dc9a47ad85723fd242e801e27acb0b8f2a
+17:51:12    ↳ receipt #4 Expired on CDJSB3SJ… refund 100% responseMatches=undefined
+17:51:12    ↳ receipt #8 Settled on CDJSB3SJ… refund 50% responseMatches=true
+17:51:28 #10 USD/COP 3511.155037 sla=ok refund=0% paid tx fb5f9e83f9ca2e0aebf3c892f69f7f2b05358fb79a0df111ed12150b027f2992
+17:51:43 #11 USD/COP 3511.155037 sla=ok refund=0% paid tx 068548226f8958b7cccfb45d5a8214dbf07d7c2e283242fd8d7c49db49926c93
+17:51:43    ↳ receipt #10 Settled on CDJSB3SJ… refund 0% responseMatches=true
+17:51:57 #12 USD/COP 3511.155037 sla=slow refund=25% paid tx 015019b6be0ff6d937c27dfd5bf78533a77f98769a9536ef656c778ad7e7e1b7
+17:51:58    ↳ receipt #11 Settled on CDJSB3SJ… refund 0% responseMatches=true
+17:52:12 #13 USD/COP 3511.155037 sla=stale refund=50% paid tx 224ef13311ca8124422fd5e724406317954eaff21e9ad242332297c45268486f
+17:52:13    ↳ receipt #12 Settled on CDJSB3SJ… refund 25% responseMatches=true
+17:52:28 #14 USD/COP 3511.155037 sla=ok refund=0% paid tx 339abf115a3ffb9bc0eac0549326871923b46f5c3c7199aca516c99b53168d59
+17:52:28    ↳ receipt #9 Expired on CDJSB3SJ… refund 100% responseMatches=undefined
+17:52:28    ↳ receipt #13 Settled on CDJSB3SJ… refund 50% responseMatches=true
+17:52:42 #15 USD/COP 3511.155037 sla=ok refund=0% paid tx 51b50cf792a28095d80afce2eac0e84e2d27b2500446c1469d006b645dfbe433
+17:52:57 #16 USD/COP 3511.155037 sla=ok refund=0% paid tx 5a793139ec22c7541d164f29858b46c551abf67262ef1c5f3a4f0c1a31ff162c
+17:52:58    ↳ receipt #15 Settled on CDJSB3SJ… refund 0% responseMatches=true
+17:52:58 done; 2 receipts still settling (check GET /v1/receipts/:tx). Last payment: https://stellar.expert/explorer/testnet/tx/5a793139ec22c7541d164f29858b46c551abf67262ef1c5f3a4f0c1a31ff162c

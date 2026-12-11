@@ -1,0 +1,51 @@
+17:48:57 [api] listening on http://localhost:4021 (network testnet, rpc https://soroban-testnet.stellar.org)
+17:48:57 [api] sla_escrow resolved from C:\Users\rrtc2\dev\personal\web3\caatinga-bounties\frailejon-agents\caatinga.artifacts.json: CDJSB3SJDQUGFZFYPJRRASZKUK6YYCZTEDFF3RIHJL3PV7BKE6GTI4PI wasm 1d1d5b3f91ad…
+17:48:57 [api] payTo GDHG4HY5Z2NEI3QAB4FDUBX4C4ONNYGVHCEQFUIOSSHHEQMJ5LGEHKRU · operator GCYSVALA7GFLA76VGNYEY52YGKSBAV3JC6WZDUAQMTOP4BH3AXPY4NT3 · price $0.01
+17:49:17 [x402] paid 100000 by GCUZ6I… tx a5e61015624b1a08321dc0e9e7f5e55a225fa3ddd3955b4baa98c11bd81eaf29 → job 21221934 queued
+17:49:23 [outbox] job 21221934 pay a5e61015 escrow opened on CDJSB3… tx ceddb89d8e
+17:49:28 [outbox] job 21221934 pay a5e61015 settled (ok, refund 0%) tx e307ea33a7
+17:49:32 [x402] paid 100000 by GCUZ6I… tx 3b457f1091e3b927e92eba22c5753520105c2ed516462c19a5278fcb16353724 → job 9c0dbbb6 queued
+17:49:37 [outbox] job 9c0dbbb6 pay 3b457f10 escrow opened on CDJSB3… tx 260aadaa09
+17:49:42 [x402] paid 100000 by GCUZ6I… tx ad886c2af348717c361ae6ee6d6b9f1ca515c60f3a669bb249be1ee03bffcc28 → job 40b348e4 queued
+17:49:43 [artifacts] sla_escrow in-place-upgrade: CDJSB3SJ…/1d1d5b3f → CDJSB3SJ…/765cf21f (no restart, client rebuilt)
+17:49:43 [outbox] job 9c0dbbb6 pay 3b457f10 pending_open retry #1 in 1s (TX_OUTCOME_UNKNOWN: settle: outcome unknown (unreadable result: Cannot read properties of undefined (reading ')
+17:49:43 [artifacts] sla_escrow now reports version() = 2
+17:49:48 [outbox] job 9c0dbbb6 pay 3b457f10 settled (slow, refund 25%) tx 6ae1ce2890
+17:49:53 [outbox] job 40b348e4 pay ad886c2a escrow opened on CDJSB3… tx f31962a11d
+17:49:57 [x402] paid 100000 by GCUZ6I… tx a46b9856ef36c1effe3eddcb4a07ef012bedeaa2fc1e014a5a3508cf52bf361c → job ebfa7d26 queued
+17:49:59 [outbox] job 40b348e4 pay ad886c2a settled (stale, refund 50%) tx 1692e5eeb9
+17:50:02 [outbox] job ebfa7d26 pay a46b9856 escrow opened on CDJSB3… tx d908b28cb0
+17:50:13 [x402] paid 100000 by GCUZ6I… tx 8eeda2c19725926f86e1c0869f13db0af3277eb4b13d0de453cf10f802d06ec5 → job 8a51456a queued
+17:50:18 [outbox] job 8a51456a pay 8eeda2c1 escrow opened on CDJSB3… tx 1fdbcff7f4
+17:50:24 [outbox] job 8a51456a pay 8eeda2c1 settled (ok, refund 0%) tx eba9e6e85a
+17:50:27 [x402] paid 100000 by GCUZ6I… tx 89ca0ee6cfd369605d59b3c0a7939da81d335fd664cfc1465f0e3042ba336c0f → job 591aca7f queued
+17:50:33 [outbox] job 591aca7f pay 89ca0ee6 escrow opened on CDJSB3… tx ee1b69f2f2
+17:50:39 [outbox] job 591aca7f pay 89ca0ee6 settled (ok, refund 0%) tx cf14618cdd
+17:50:43 [x402] paid 100000 by GCUZ6I… tx beda3b72e639aea8108ec401bc4aa173997fe32d998be51af2ef2867de8f2d51 → job 4eef9d7a queued
+17:50:48 [outbox] job 4eef9d7a pay beda3b72 escrow opened on CDJSB3… tx 29167cec95
+17:50:54 [outbox] job 4eef9d7a pay beda3b72 settled (slow, refund 25%) tx ede19262c2
+17:50:57 [x402] paid 100000 by GCUZ6I… tx cc70fde3bdf811207447c7c14655673a39a249a3884d53d91a99a415ac305ce0 → job 8fcf7dfb queued
+17:51:03 [outbox] job 8fcf7dfb pay cc70fde3 escrow opened on CDJSB3… tx 95d8ce2804
+17:51:08 [outbox] job 8fcf7dfb pay cc70fde3 settled (stale, refund 50%) tx 02e635784d
+17:51:12 [x402] paid 100000 by GCUZ6I… tx 9f5836043f31e79e92169520069c87dc9a47ad85723fd242e801e27acb0b8f2a → job 294485a0 queued
+17:51:17 [outbox] job 294485a0 pay 9f583604 escrow opened on CDJSB3… tx 964d252a35
+17:51:28 [x402] paid 100000 by GCUZ6I… tx fb5f9e83f9ca2e0aebf3c892f69f7f2b05358fb79a0df111ed12150b027f2992 → job 5c6a308f queued
+17:51:33 [outbox] job 5c6a308f pay fb5f9e83 escrow opened on CDJSB3… tx 0063e25512
+17:51:39 [outbox] job 5c6a308f pay fb5f9e83 settled (ok, refund 0%) tx 63129588c7
+17:51:43 [x402] paid 100000 by GCUZ6I… tx 068548226f8958b7cccfb45d5a8214dbf07d7c2e283242fd8d7c49db49926c93 → job 9bc62f3c queued
+17:51:48 [outbox] job 9bc62f3c pay 06854822 escrow opened on CDJSB3… tx 670c784b41
+17:51:54 [outbox] job 9bc62f3c pay 06854822 settled (ok, refund 0%) tx ed573375e2
+17:51:57 [x402] paid 100000 by GCUZ6I… tx 015019b6be0ff6d937c27dfd5bf78533a77f98769a9536ef656c778ad7e7e1b7 → job f7dd54df queued
+17:52:03 [outbox] job f7dd54df pay 015019b6 escrow opened on CDJSB3… tx 099cc5e53f
+17:52:09 [outbox] job f7dd54df pay 015019b6 settled (slow, refund 25%) tx 940661aaca
+17:52:12 [x402] paid 100000 by GCUZ6I… tx 224ef13311ca8124422fd5e724406317954eaff21e9ad242332297c45268486f → job 2dcf4c35 queued
+17:52:18 [outbox] job 2dcf4c35 pay 224ef133 escrow opened on CDJSB3… tx 395f69af1a
+17:52:24 [outbox] job 2dcf4c35 pay 224ef133 settled (stale, refund 50%) tx 6b14923d0e
+17:52:28 [x402] paid 100000 by GCUZ6I… tx 339abf115a3ffb9bc0eac0549326871923b46f5c3c7199aca516c99b53168d59 → job 068649cb queued
+17:52:33 [outbox] job 068649cb pay 339abf11 escrow opened on CDJSB3… tx af458be533
+17:52:42 [x402] paid 100000 by GCUZ6I… tx 51b50cf792a28095d80afce2eac0e84e2d27b2500446c1469d006b645dfbe433 → job e6f78064 queued
+17:52:48 [outbox] job e6f78064 pay 51b50cf7 escrow opened on CDJSB3… tx 92e6e7e8a1
+17:52:53 [outbox] job e6f78064 pay 51b50cf7 settled (ok, refund 0%) tx 23ee010e4e
+17:52:57 [x402] paid 100000 by GCUZ6I… tx 5a793139ec22c7541d164f29858b46c551abf67262ef1c5f3a4f0c1a31ff162c → job 776406eb queued
+17:53:03 [outbox] job 776406eb pay 5a793139 escrow opened on CDJSB3… tx 4acc83e279
+17:53:08 [outbox] job 776406eb pay 5a793139 settled (ok, refund 0%) tx 7953e6c4fd

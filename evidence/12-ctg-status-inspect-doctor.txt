@@ -1,0 +1,52 @@
+✔ Project: frailejon-agents
+
+ℹ Network: testnet (flag)
+ℹ CONTRACT    CONTRACT ID  WASM HASH  DEPLOYED  BINDINGS  DEPS
+ℹ ──────────  ───────────  ─────────  ────────  ────────  ────
+ℹ sla_escrow  CDJSB…I4PI   765cf21f   ✓         fresh     —
+
+ℹ Network: testnet (flag)
+ℹ Inspect: sla_escrow
+ℹ Contract ID: CDJSB3SJDQUGFZFYPJRRASZKUK6YYCZTEDFF3RIHJL3PV7BKE6GTI4PI
+ℹ Artifact WASM hash: 765cf21f7c864ac6361331c2dbd101dc21c283942603751b2f707924dba5d081
+ℹ Deployed at: 2026-12-11T17:49:43.172Z
+ℹ History entries: 5
+ℹ On-chain: reachable — Contract interface reachable on network.
+ℹ Local WASM: matches artifact
+ℹ   Local hash: 765cf21f7c864ac6361331c2dbd101dc21c283942603751b2f707924dba5d081
+
+ℹ Caatinga Doctor
+
+ℹ ✓ Node.js 22.22.0
+ℹ ✓ Stellar CLI 28.0.0
+ℹ ✓ @stellar/stellar-sdk 17.5.0 (1 warning)
+ℹ   ! STELLAR_SDK_UNTESTED_VERSION: @stellar/stellar-sdk 17.5.0 is newer than the last-tested 16.0.1; binding output may differ.
+ℹ ✓ rustc 1.95.0 (59807616e 2026-04-14)
+ℹ ✓ wasm32v1-none target installed
+ℹ ✓ Project dependencies installed
+ℹ ✓ caatinga.config.ts found
+ℹ ✓ caatinga.artifacts.json found
+ℹ ✓ network testnet found
+ℹ ✓ source identity deployer found
+
+ℹ Network: testnet (flag)
+
+ℹ Deploy coverage (testnet):
+ℹ ✓ sla_escrow — CDJSB3SJDQUGFZFYPJRRASZKUK6YYCZTEDFF3RIHJL3PV7BKE6GTI4PI
+
+ℹ Bindings (testnet):
+ℹ ✓ sla_escrow — bindings fresh
+
+ℹ Post-deploy args (advisory):
+ℹ ✗ sla_escrow.set_operator arg "operator" = "frailejon-operator"
+ℹ   Use ${source.address} or a resolved G... address for "operator".
+
+ℹ Version matrix (minimum):
+ℹ   Stellar CLI: >= 23 (28 recommended)
+ℹ   @stellar/stellar-sdk: >= 13
+ℹ   soroban-sdk (from contract Cargo.toml):
+ℹ     sla_escrow: 27.0.6
+
+ℹ Status: ready
+ℹ Production checklist: docs/production-readiness.md
+ℹ Known networks: testnet, mainnet

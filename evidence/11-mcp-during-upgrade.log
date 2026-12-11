@@ -1,0 +1,7 @@
+[mcp] contract tools rebuilt (startup): sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+[mcp] ready; contracts from C:\Users\rrtc2\dev\personal\web3\caatinga-bounties\frailejon-agents\caatinga.artifacts.json
+17:48:57 [connected] 12 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:48:58   sla_escrow__version → 1
+[mcp] contract tools rebuilt (sla_escrow in-place-upgrade → wasm 765cf21f): sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:49:43 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:49:43   sla_escrow__version → 2

@@ -1,0 +1,6 @@
+17:48:57 [keeper] status on http://localhost:4022/status · keeper GDJCXBATXSX66K2GZ62P7UTPH3RBW4HFBCVYZ7WVDYD2GBW7XV3HXRCV · every 10s
+17:48:58 [keeper] watching sla_escrow from C:\Users\rrtc2\dev\personal\web3\caatinga-bounties\frailejon-agents\caatinga.artifacts.json (sla_escrow escrow expiry enabled)
+17:49:43 [keeper] artifacts in-place-upgrade for sla_escrow: now watching wasm 765cf21f7c86… on CDJSB3SJ…
+17:51:02 [keeper] escrow a46b9856 was not settled by its deadline → EXPIRED, payer refunded 100% https://stellar.expert/explorer/testnet/tx/3314f3bcaa34aeda63f951cdc8ed5d1e1349562d251977b13ff69e4bf0d865aa
+17:52:24 [keeper] escrow 9f583604 was not settled by its deadline → EXPIRED, payer refunded 100% https://stellar.expert/explorer/testnet/tx/7383e1302796c18a59a873d1611ecdbf9e502441ce5faa47635a0307e21c5e06
+17:53:32 [keeper] escrow 339abf11 was not settled by its deadline → EXPIRED, payer refunded 100% https://stellar.expert/explorer/testnet/tx/b7377514f64a470c4865bace9f9926fc4245b258ba1663c846edc0a62e4f9458

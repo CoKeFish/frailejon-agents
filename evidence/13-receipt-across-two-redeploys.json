@@ -1,0 +1,20 @@
+{
+  "paymentTx": "44a27bcf0672d151efa3cc91c99843423fae45e5ab203386b6a2439204c5e179",
+  "payment": "https://stellar.expert/explorer/testnet/tx/44a27bcf0672d151efa3cc91c99843423fae45e5ab203386b6a2439204c5e179",
+  "local": {
+    "state": "settled",
+    "sla": "ok",
+    "refundBps": 0,
+    "lastError": null
+  },
+  "onChain": {
+    "contractId": "CCUXZJR6KUWIE6CFYAIE4CUE74BXX7RERSHQCDAILL7C5MMJV6ATF7PM",
+    "status": "Settled",
+    "payer": "GCUZ6IR7OIDQK2F4KIO334PS5UWVKV24N44A2ZURT5POWWUHAKYNYAX5",
+    "amount": "100000",
+    "refundBps": 0,
+    "requestHash": "91379bc9c84701e295e18b10d4ff4d47c2ac1d035e791e515267e3e13598a32a",
+    "responseHash": "326ffc41411bf3bf42cdb1622b8afe0f4db25c64c1a365c7992e5b0c12088875",
+    "deadline": 1797009485
+  }
+}

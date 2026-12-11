@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "network": "testnet",
+  "contract": {
+    "name": "sla_escrow",
+    "contractId": "CDJSB3SJDQUGFZFYPJRRASZKUK6YYCZTEDFF3RIHJL3PV7BKE6GTI4PI",
+    "wasmHash": "765cf21f7c864ac6361331c2dbd101dc21c283942603751b2f707924dba5d081",
+    "version": 2,
+    "onChainWasmHash": "765cf21f7c864ac6361331c2dbd101dc21c283942603751b2f707924dba5d081",
+    "drift": false
+  },
+  "escrow": {
+    "bond": "9475000",
+    "locked": "0",
+    "available": "9475000",
+    "operator": "GCYSVALA7GFLA76VGNYEY52YGKSBAV3JC6WZDUAQMTOP4BH3AXPY4NT3"
+  },
+  "artifacts": {
+    "file": "C:\\Users\\rrtc2\\dev\\personal\\web3\\caatinga-bounties\\frailejon-agents\\caatinga.artifacts.json",
+    "loadedAt": "2026-12-11T17:58:36.635Z"
+  },
+  "outbox": {
+    "expired": 6,
+    "settled": 44
+  },
+  "attention": {
+    "awaitingPayment": 0,
+    "settleUnknown": 0,
+    "blocked": 0
+  },
+  "degraded": false
+}
