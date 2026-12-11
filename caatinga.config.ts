@@ -16,6 +16,9 @@ export default defineConfig({
       path: "./contracts/sla_escrow",
       wasm: "./contracts/sla_escrow/target/wasm32v1-none/release/sla_escrow.wasm",
       ...(v2 ? { buildFeatures: ["v2"] } : {}),
+      // `dependsOn`, `kind` and `args` are optional in docs/config.md, but the `defineConfig`
+      // type requires them (friction log #6), so they are spelled out.
+      dependsOn: [],
       deployArgs: {
         admin: "${source.address}",
         token: USDC_TESTNET_ADDRESS,
@@ -39,15 +42,16 @@ export default defineConfig({
       contract: "sla_escrow",
       method: "set_operator",
       args: { operator: "frailejon-operator" },
+      kind: "invoke",
     },
   ],
   postDeployRead: [
-    { contract: "sla_escrow", method: "version", kind: "read", expect: { matcher: "reachable" } },
+    { contract: "sla_escrow", method: "version", kind: "read", args: {}, expect: { matcher: "reachable" } },
   ],
   smoke: {
     reads: [
-      { contract: "sla_escrow", method: "version", expect: { matcher: "reachable" } },
-      { contract: "sla_escrow", method: "stats", expect: { matcher: "reachable" } },
+      { contract: "sla_escrow", method: "version", args: {}, expect: { matcher: "reachable" } },
+      { contract: "sla_escrow", method: "stats", args: {}, expect: { matcher: "reachable" } },
     ],
   },
 });
