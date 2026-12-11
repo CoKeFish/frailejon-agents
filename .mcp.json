@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "frailejon-agents": {
+      "command": "node",
+      "args": ["node_modules/tsx/dist/cli.mjs", "src/mcp/main.ts"]
+    }
+  }
+}

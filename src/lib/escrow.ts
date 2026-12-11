@@ -74,9 +74,31 @@ export class EscrowGateway {
     return withRetry(() => this.c.contract(CONTRACT).read<SlaEscrow.Stats>("stats"), this.retry);
   }
 
-  async get(requestId: Buffer): Promise<Escrow | null> {
+  /**
+   * Client for a specific instance. Only IDs present in the artifacts (current or `history[]`)
+   * are accepted: an escrow opened before a redeploy is settled on the instance that holds it.
+   */
+  private clientFor(contractId?: string): Client {
+    const cur = this.store.contract(CONTRACT).contractId;
+    if (!contractId || contractId === cur) return this.c;
+    if (!this.store.contractIdsWithHistory(CONTRACT).includes(contractId)) {
+      throw Object.assign(new Error(`${contractId} is not in caatinga.artifacts.json history for ${CONTRACT}`), {
+        code: "CAATINGA_CONTRACT_ID_NOT_FOUND",
+      });
+    }
+    return createCaatingaClient({
+      network: config.network,
+      artifacts: this.store.snapshot(),
+      wallet: this.signer ? keypairWallet(this.signer, config.network.networkPassphrase) : undefined,
+      walletTimeout: 10_000,
+      readSourceAccount: this.signer?.publicKey(),
+      contracts: { [CONTRACT]: { binding: SlaEscrow, contractId } },
+    });
+  }
+
+  async get(requestId: Buffer, contractId?: string): Promise<Escrow | null> {
     return withRetry(
-      () => this.c.contract(CONTRACT).read<Escrow | null>("get", { request_id: requestId }),
+      () => this.clientFor(contractId).contract(CONTRACT).read<Escrow | null>("get", { request_id: requestId }),
       this.retry,
     );
   }
@@ -110,7 +132,7 @@ export class EscrowGateway {
     requestHash: Buffer;
     deadline: bigint;
   }) {
-    return this.invoke("open", {
+    return this.invoke("open", undefined, {
       request_id: args.requestId,
       payer: args.payer,
       amount: args.amount,
@@ -119,25 +141,25 @@ export class EscrowGateway {
     });
   }
 
-  async settle(args: { requestId: Buffer; responseHash: Buffer; refundBps: number }) {
-    return this.invoke("settle", {
+  async settle(args: { requestId: Buffer; responseHash: Buffer; refundBps: number; contractId?: string }) {
+    return this.invoke("settle", args.contractId, {
       request_id: args.requestId,
       response_hash: args.responseHash,
       refund_bps: args.refundBps,
     });
   }
 
-  async expire(requestId: Buffer) {
-    return this.invoke("expire", { request_id: requestId });
+  async expire(requestId: Buffer, contractId?: string) {
+    return this.invoke("expire", contractId, { request_id: requestId });
   }
 
   /**
    * Single submission attempt (no blind resubmits: the caller reconciles with `get()` first,
    * because a timed-out submit may still land). Returns the boolean the contract returned.
    */
-  private async invoke(method: string, args: Record<string, unknown>) {
+  private async invoke(method: string, contractId: string | undefined, args: Record<string, unknown>) {
     if (!this.signer) throw new Error("EscrowGateway has no signer");
-    const res = await this.c.contract(CONTRACT).invoke<unknown>(method, args);
+    const res = await this.clientFor(contractId).contract(CONTRACT).invoke<unknown>(method, args);
     if (res.status !== "confirmed") {
       throw Object.assign(new Error(`${method} not confirmed (status ${res.status})`), {
         code: res.status === "pending" ? "TX_PENDING" : "TX_FAILED",

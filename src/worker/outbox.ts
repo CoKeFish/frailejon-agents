@@ -66,9 +66,9 @@ export class OutboxWorker {
 
   /** Aligns the local row with the on-chain escrow. Returns true if the job is done for now. */
   private async reconcile(job: Job): Promise<boolean> {
-    const onChain = await this.escrow.get(hexToBytes32(job.payment_tx!));
+    const onChain = await this.escrow.get(hexToBytes32(job.payment_tx!), job.contract_id ?? undefined);
     if (!onChain) return false;
-    const cur = this.escrow.current();
+    const cur = { contractId: job.contract_id ?? this.escrow.current().contractId, wasmHash: this.escrow.current().wasmHash };
     if (onChain.status === Status.Settled) {
       this.outbox.transition(job.job_id, job.state, "settled", { contract_id: cur.contractId, wasm_hash: cur.wasmHash });
       this.log(`[outbox] ${short(job)} reconciled: already settled on-chain`);
@@ -106,7 +106,7 @@ export class OutboxWorker {
       wasm_hash: this.escrow.current().wasmHash,
     });
     this.log(`[outbox] ${short(job)} escrow ${r.applied ? "opened" : "was already open"} on ${r.contractId.slice(0, 6)}… tx ${r.transactionHash?.slice(0, 10)}`);
-    if (job.demo_fault !== "no-settle") await this.settle({ ...job, state: "opened" });
+    if (job.demo_fault !== "no-settle") await this.settle({ ...job, state: "opened", contract_id: r.contractId });
   }
 
   private async settle(job: Job): Promise<void> {
@@ -115,6 +115,7 @@ export class OutboxWorker {
       requestId: hexToBytes32(job.payment_tx!),
       responseHash: hexToBytes32(job.response_hash),
       refundBps: job.refund_bps,
+      contractId: job.contract_id ?? undefined, // the instance that holds the escrow
     });
     this.outbox.transition(job.job_id, "opened", "settled", {
       settle_tx: r.transactionHash ?? null,
