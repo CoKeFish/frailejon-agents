@@ -1,0 +1,6 @@
+> frailejon-agents@0.1.0 smoke
+> ctg smoke --network testnet --source deployer
+ℹ Network: testnet (flag)
+✔ sla_escrow.version
+✔ sla_escrow.stats
+✔ Smoke passed (2 reads)

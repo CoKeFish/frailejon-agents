@@ -1,20 +1,149 @@
-# Frailejón Agents
+# Frailejón Agents: pay-per-call APIs with an on-chain SLA, deployed and upgraded with Caatinga
 
-Submission by team **Frailejón** to the *Backend, Automation & Agents* bounty of Latam Caatinga Bounties (GrantFox × NearX Labs × Stellar).
+Submission by team **Frailejón** to the *Backend, Automation & Agents* bounty of Latam Caatinga Bounties
+(GrantFox × NearX Labs × Stellar). **Testnet only, no real funds.**
 
-> Work in progress. Testnet only, no real funds.
+An AI agent pays for an API call with **x402** (USDC on Stellar testnet). Every paid call is backed by a
+Soroban **SLA escrow**: the provider keeps a bond on-chain, and if the answer was slow or stale the
+escrow refunds part of the price to the agent. Each settlement stores the hashes of the request and the
+response, so the agent can verify its receipt on-chain later. Around the contract run three services
+that take every contract ID from `caatinga.artifacts.json` and keep working while the contract is
+upgraded:
 
-## Requirements checklist
+- **API** (`src/api`): x402 paywall, SLA measurement, durable outbox that opens and settles escrows.
+- **Keeper** (`src/keeper`): extends instance and WASM TTL for every contract in the artifacts, expires
+  abandoned escrows (100 % refund), detects on-chain WASM drift, alerts on low XLM / low bond.
+- **MCP server** (`src/mcp`): a paid `fx_quote` tool for agents, plus simulate-only tools generated from
+  the contract's on-chain spec, rebuilt when the artifacts change.
 
-| Requirement | Where it is met |
-|---|---|
-| Soroban contract deployed with Caatinga | `caatinga.config.ts`, `caatinga.artifacts.json` |
-| Contract IDs resolved from Caatinga artifacts (not hardcoded) | |
-| Backend keeps working after a contract upgrade | |
-| Error handling, retries and idempotency | |
-| Secure key management, no committed secrets | `docs/key-management.md` |
-| Runnable backend service + startup instructions | |
-| Upgrade demonstrated while the service runs | |
-| Evidence of failure handling | |
-| Demo video (≤ 3 min) | |
-| Caatinga friction log | `docs/friction-log.md` |
+```
+ agent ──x402 pay──▶ API ──verify/settle──▶ x402 facilitator ──▶ USDC to provider
+   │                  │ measures latency/freshness → refund 0/25/50/75 %
+   │                  ▼
+   │            SQLite outbox (UNIQUE payment tx) ──open/settle──▶ sla_escrow (Soroban)
+   │                                                              ▲   bond, escrows, receipts
+   └── GET /v1/receipts/:tx  (verify response hash on-chain)      │
+ keeper ── TTL extend · expire · drift ───────────────────────────┤
+ MCP ── tools from on-chain spec ─────────────────────────────────┘
+        all three read contract IDs from caatinga.artifacts.json and hot-reload it
+```
+
+Why it is not just another paywall, and who else does something similar: [`docs/prior-art.md`](docs/prior-art.md).
+
+## Requirements → where they are met
+
+| Bounty rule / deliverable | Where | How to check |
+|---|---|---|
+| Deploy at least one Soroban contract with Caatinga | `caatinga.config.ts`, `contracts/sla_escrow`, `caatinga.artifacts.json` | `npm run deploy`, `npm run smoke`; `evidence/02-deploy.txt`, `evidence/03-smoke-v1.txt`, `evidence/09-smoke-v2.txt` |
+| Resolve contract IDs from Caatinga artifacts, not hardcoded | `src/lib/artifacts.ts` (Caatinga `readArtifacts`, hot reload), `src/lib/escrow.ts` (`createCaatingaClient` from the artifacts) | `grep -rn "C[A-Z0-9]\{55\}" src scripts` finds IDs only in generated bindings, which the service never imports (friction #12) |
+| Backend keeps working after a contract upgrade | In-place `ctg upgrade` (v1→v2, same ID) and `ctg deploy --upgrade` (new ID), both while the agent kept paying | `evidence/05-*` (in-place), `evidence/06-*` (redeploy) |
+| Demonstrate the upgrade **while the service runs** | API, keeper and agent loop running during both upgrades; no restart | `evidence/05-api-during-upgrade.log` line `in-place-upgrade … (no restart, client rebuilt)`; `evidence/06-api-during-redeploy.log` line `redeploy: CCUXZJR6… → CAMEKFKI…` |
+| Error handling, retries, idempotency | `src/lib/retry.ts` (classify by `CAATINGA_*` code / contract error / transport), `src/lib/db.ts` (UNIQUE payment tx, guarded transitions), `src/worker/outbox.ts` (reconcile before resubmit, backoff, blocked state, upgrade window), contract `open`/`settle` return `false` on repeats | `npm run test`; `npm run faults` → `evidence/07-fault-injection.log` |
+| Evidence of failure handling | RPC outage, replayed payment, forged payment, duplicate on-chain open, half-written artifacts, exhausted bond, operator never settles → keeper expires | `evidence/07-fault-injection.log`, `evidence/06-api-during-redeploy.log` (`BLOCKED: bond exhausted` then drained), `evidence/05-keeper-during-upgrade.log` (`EXPIRED, payer refunded 100%`) |
+| Secure key handling, no committed secrets | `src/lib/keys.ts` (Stellar CLI keystore or injected env), `.env.example` (aliases only) | [`docs/key-management.md`](docs/key-management.md) |
+| Runnable backend service + startup instructions | `npm run api`, `npm run keeper`, `npm run mcp` | [Quick start](#quick-start) below |
+| Contract deployment config and artifacts | `caatinga.config.ts`, `caatinga.artifacts.json` (with `history[]` of both upgrades) | `npm run status` |
+| Public GitHub repo | this repository | — |
+| Demo video ≤ 3 min | link added at submission | — |
+| Caatinga friction log | [`docs/friction-log.md`](docs/friction-log.md) (13 entries, 4 with reproducible bugs) | — |
+
+## Quick start
+
+Requirements: Node 22+, Rust with `wasm32v1-none`, Stellar CLI ≥ 23 (28 used), and `npx ctg` (pinned
+`@caatinga/cli` 3.14.2 pinned in `package.json`).
+
+```bash
+npm ci
+rustup target add wasm32v1-none
+
+# 1. identities (keys stay in the Stellar CLI keystore, never in this repo)
+stellar keys generate deployer --fund --network testnet
+npm run setup:accounts        # operator, provider, keeper, agent + USDC trustlines + test USDC (path payment from XLM)
+npm run doctor
+
+# 2. contract (already deployed on testnet: skip unless you want your own instance)
+npm run build:contract
+npm run deploy                # deploys sla_escrow, runs postDeploy set_operator, writes artifacts, generates bindings
+npm run smoke
+npm run setup:bond -- 1       # provider deposits a 1 USDC bond
+
+# 3. services (separate terminals)
+npm run api                   # http://localhost:4021  (DEMO_FAULTS=1 enables the x-demo-fault header)
+npm run keeper                # status on http://localhost:4022/status
+npm run agent -- 8 5000       # agent pays 8 calls, one every 5 s, and verifies receipts
+```
+
+Endpoints: `GET /` (info), `GET /health` (contract from artifacts, version, on-chain WASM, drift, bond,
+outbox), `GET /v1/fx?base=USD&quote=COP` (paid, $0.01), `GET /v1/receipts/:paymentTx[?response_sha256=…]` (free).
+
+MCP: `.mcp.json` registers the server for any MCP client in this folder; `npm run mcp:watch` connects as a
+client and prints the tool list every time it changes.
+
+## Upgrade demo (what the video shows)
+
+```bash
+# terminals running: npm run api · npm run keeper · npm run mcp:watch · npm run agent -- 16 5000
+SLA_ESCROW_V2=1 npx ctg upgrade sla_escrow --network testnet --source deployer --generate   # in-place, same contract ID
+SLA_ESCROW_V2=1 npx ctg deploy --upgrade --network testnet --source deployer               # new contract ID, history kept
+npm run setup:bond -- 1       # the new instance starts with no bond: calls wait as BLOCKED, then drain
+```
+
+What to look for:
+
+1. The API logs `[artifacts] sla_escrow in-place-upgrade … (no restart, client rebuilt)` and
+   `version() = 2`. The agent's loop never stops.
+2. The keeper logs `now watching wasm 765cf21f…` and extends the TTL of the **new** code entry.
+3. On redeploy, escrows opened on the old instance are still settled **on the old instance**, and
+   `GET /v1/receipts/<old tx>` finds them through `history[]` (`evidence/06-receipt-from-history.json`).
+4. MCP clients receive `tools/list_changed`; `sla_escrow__receipt` (v2 only) is available.
+
+During an in-place upgrade the WASM changes on-chain a few seconds before `ctg` rewrites the artifacts.
+The worker detects that window (on-chain WASM ≠ artifact) and retries in 3 s instead of failing
+(friction #8).
+
+## Failure handling
+
+| Failure | Behaviour | Evidence |
+|---|---|---|
+| Soroban RPC down | Paid calls are recorded in the outbox; on-chain steps back off (exponential, jitter, cap 60 s); `/health` returns 503; drains when RPC returns | `evidence/07` scenario 1, `test/worker.test.ts` |
+| Replayed x402 payment | Facilitator rejects it (402); and the settlement tx is UNIQUE in the outbox and the escrow key on-chain | `evidence/07` scenario 2, `test/outbox.test.ts` |
+| Forged payment header | 402, nothing served, nothing charged | `evidence/07` scenario 3 |
+| Submit timed out but landed | Worker reads the escrow before resubmitting (reconcile) | `test/worker.test.ts` |
+| Duplicate `open` / `settle` | Contract returns `false`, no second lock or refund | `evidence/07` scenario 4, `contracts/sla_escrow/src/test.rs` |
+| Handler error (4xx/5xx) | x402 does not settle: the agent is not charged; job marked `unpaid` | `src/api/main.ts` |
+| Bond exhausted | Job `blocked`, retried every 30 s, drains after `setup:bond` | `evidence/06-api-during-redeploy.log` |
+| Operator never settles | Anyone can `expire` after the deadline; the keeper does it; 100 % refund | `evidence/05-keeper-during-upgrade.log`, contract test `expire_refunds_only_after_the_deadline` |
+| Artifacts half-written / invalid | Last good snapshot kept, error reported in `/health` | `evidence/07` scenario 5, `test/artifacts.test.ts` |
+| Upgrade window | Detected via on-chain WASM hash, fast retry | `test/worker.test.ts` |
+
+## Tests
+
+```bash
+npm run test            # 10 contract tests (v1) + 18 service tests
+cargo test --manifest-path contracts/sla_escrow/Cargo.toml --features v2   # 11 contract tests (v2)
+npm run faults          # live fault injection against testnet (~1 min)
+```
+
+## Layout
+
+```
+contracts/sla_escrow/     Soroban contract (v1, v2 behind the `v2` cargo feature) + tests
+caatinga.config.ts        Caatinga project: contract, network, postDeploy, smoke
+caatinga.artifacts.json   Written by ctg: contract IDs, WASM hashes, history (source of truth)
+src/lib/                  artifacts store, escrow gateway (@caatinga/client), outbox, retry, keys, SLA
+src/api/  src/worker/     x402 API and outbox worker
+src/keeper/  src/mcp/     lifecycle keeper and MCP server
+scripts/                  setup, agent loop, fault injection, RPC proxy, MCP watcher
+test/                     node:test service tests
+evidence/                 raw outputs and logs from the runs on testnet
+docs/                     friction log, key management, prior art
+```
+
+## Known limits
+
+- x402 on Stellar pays a `G…` account, so the escrow is funded from the provider's bond, not from the
+  payment itself; the operator is trusted for `payer` and `amount` in `open` (blast radius in
+  `docs/key-management.md`).
+- The SLA is measured by the provider's own server. A third-party measurement (or the agent's) would
+  make refunds harder to game; out of scope here.
+- One operator account, one in-flight transaction: simple and race-free, but not high-throughput.
