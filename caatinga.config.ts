@@ -15,7 +15,8 @@ export default defineConfig({
     sla_escrow: {
       path: "./contracts/sla_escrow",
       wasm: "./contracts/sla_escrow/target/wasm32v1-none/release/sla_escrow.wasm",
-      ...(v2 ? { buildFeatures: ["v2"] } : {}),
+      // buildFeatures takes raw `stellar contract build` flags, not feature names (friction log #7).
+      ...(v2 ? { buildFeatures: ["--features", "v2"] } : {}),
       // `dependsOn`, `kind` and `args` are optional in docs/config.md, but the `defineConfig`
       // type requires them (friction log #6), so they are spelled out.
       dependsOn: [],

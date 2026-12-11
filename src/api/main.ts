@@ -145,7 +145,8 @@ app.get("/v1/receipts/:id", async (req: Request, res: Response) => {
             deadline: Number(e.deadline),
           }
         : null,
-      responseMatches: expected && onChainResponse ? expected === onChainResponse : undefined,
+      // Expired escrows were never settled, so they carry no response hash to compare.
+      responseMatches: expected && onChainResponse && e?.status === Status.Settled ? expected === onChainResponse : undefined,
     });
   } catch (err) {
     res.status(503).json({ error: (err as Error).message, retryable: true });

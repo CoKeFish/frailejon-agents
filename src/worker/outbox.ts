@@ -3,7 +3,7 @@
 // - Before re-submitting after an unknown outcome it reads the escrow on-chain (reconcile),
 //   so a submit that timed out but landed is never sent twice; the contract is idempotent too.
 // - Retryable errors back off exponentially (capped); contract errors are classified.
-import type { EscrowGateway } from "../lib/escrow.js";
+import { onChainWasmHash, type EscrowGateway } from "../lib/escrow.js";
 import { Status } from "../contracts/generated/sla_escrow/index.js";
 import type { Job, Outbox } from "../lib/db.js";
 import { hexToBytes32 } from "../lib/hash.js";
@@ -60,7 +60,7 @@ export class OutboxWorker {
       if (state === "pending_open") await this.open(job);
       else if (state === "opened") await this.settle(job);
     } catch (err) {
-      this.fail(job, err);
+      await this.fail(job, err);
     }
   }
 
@@ -127,8 +127,20 @@ export class OutboxWorker {
     );
   }
 
-  private fail(job: Job, err: unknown): void {
+  private async fail(job: Job, err: unknown): Promise<void> {
     const c = classify(err);
+    // Upgrade window: `ctg upgrade` swaps the WASM on-chain a few seconds before it rewrites
+    // caatinga.artifacts.json. If the on-chain WASM differs from the artifact, the failure is
+    // most likely the upgrade itself: retry soon instead of parking the job.
+    if (c.kind !== "contract") {
+      const cur = this.escrow.current();
+      const live = await onChainWasmHash(cur.contractId).catch(() => undefined);
+      if (live && live !== cur.wasmHash) {
+        this.outbox.backoff(job.job_id, `UPGRADE_IN_PROGRESS: on-chain wasm ${live.slice(0, 8)} ≠ artifacts ${cur.wasmHash.slice(0, 8)}`, 3_000);
+        this.log(`[outbox] ${short(job)} contract upgrade in progress (on-chain wasm ${live.slice(0, 8)} ≠ artifacts ${cur.wasmHash.slice(0, 8)}): retry in 3s`);
+        return;
+      }
+    }
     if (c.kind === "contract" && c.contractError === 2) {
       this.outbox.transition(job.job_id, job.state, "blocked", {});
       this.outbox.backoff(job.job_id, "InsufficientBond: provider must top up the bond (npm run setup:bond)", 30_000);

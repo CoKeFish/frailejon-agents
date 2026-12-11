@@ -75,6 +75,20 @@ export interface OpenedEvent {
 }
 
 /**
+ * Struct: Receipt
+ */
+export interface Receipt {
+  paid: bigint;
+  payer: string;
+  payment_tx: Uint8Array;
+  refunded: bigint;
+  request_hash: Uint8Array;
+  response_hash: Uint8Array;
+  settled_at: bigint;
+  status: Status;
+}
+
+/**
  * Event: Expired
  */
 export interface ExpiredEvent {
@@ -97,5 +111,18 @@ export interface SettledEvent {
     response_hash?: Uint8Array;
   };
 }
-    export type ContractEvent = OpenedEvent | ExpiredEvent | SettledEvent;
+
+/**
+ * Event: ReceiptIssued
+ */
+export interface ReceiptIssuedEvent {
+  name: "ReceiptIssued";
+  data: {
+    request_id: Uint8Array;
+    payer?: string;
+    paid?: bigint;
+    version?: number;
+  };
+}
+    export type ContractEvent = OpenedEvent | ExpiredEvent | SettledEvent | ReceiptIssuedEvent;
     
