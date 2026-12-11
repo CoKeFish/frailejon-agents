@@ -1,0 +1,47 @@
+[mcp] contract tools rebuilt (startup): sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+[mcp] ready; contracts from C:\Users\rrtc2\dev\personal\web3\caatinga-bounties\frailejon-agents\caatinga.artifacts.json
+17:09:00 [connected] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:00   sla_escrow__version → 2
+[mcp] contract tools rebuilt (sla_escrow redeploy → wasm 765cf21f): sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2
+17:09:39   sla_escrow__version → 2

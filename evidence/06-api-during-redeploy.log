@@ -1,0 +1,48 @@
+17:08:59 [api] listening on http://localhost:4021 (network testnet, rpc https://soroban-testnet.stellar.org)
+17:08:59 [api] sla_escrow resolved from C:\Users\rrtc2\dev\personal\web3\caatinga-bounties\frailejon-agents\caatinga.artifacts.json: CCUXZJR6KUWIE6CFYAIE4CUE74BXX7RERSHQCDAILL7C5MMJV6ATF7PM wasm 765cf21f7c86…
+17:08:59 [api] payTo GDHG4HY5Z2NEI3QAB4FDUBX4C4ONNYGVHCEQFUIOSSHHEQMJ5LGEHKRU · operator GCYSVALA7GFLA76VGNYEY52YGKSBAV3JC6WZDUAQMTOP4BH3AXPY4NT3 · price $0.01
+17:09:17 [x402] paid 100000 by GCUZ6I… tx 3c9b0f581d → job a9959ccc queued
+17:09:23 [outbox] job a9959ccc pay 3c9b0f58 escrow opened on CCUXZJ… tx ad4be347b3
+17:09:29 [outbox] job a9959ccc pay 3c9b0f58 settled (ok, refund 0%) tx e023151c63
+17:09:32 [x402] paid 100000 by GCUZ6I… tx 76dfe61e58 → job 84197b06 queued
+17:09:38 [outbox] job 84197b06 pay 76dfe61e escrow opened on CCUXZJ… tx 161f00c921
+17:09:38 [artifacts] sla_escrow redeploy: CCUXZJR6…/765cf21f → CAMEKFKI…/765cf21f (no restart, client rebuilt)
+17:09:39 [artifacts] sla_escrow now reports version() = 2
+17:09:44 [outbox] job 84197b06 pay 76dfe61e settled (ok, refund 0%) tx e3fab0c956
+17:09:47 [x402] paid 100000 by GCUZ6I… tx ad448e2bd2 → job b6eb012e queued
+17:09:48 [outbox] job b6eb012e pay ad448e2b BLOCKED: bond exhausted, will retry every 30s
+17:10:02 [x402] paid 100000 by GCUZ6I… tx 28529e7b2e → job 3cd3e46a queued
+17:10:08 [outbox] job 3cd3e46a pay 28529e7b escrow opened on CAMEKF… tx 877d26145c
+17:10:14 [outbox] job 3cd3e46a pay 28529e7b settled (ok, refund 0%) tx a6a21a8818
+17:10:17 [x402] paid 100000 by GCUZ6I… tx 4730583ea6 → job a66d1018 queued
+17:10:22 [outbox] job a66d1018 pay 4730583e escrow opened on CAMEKF… tx 208b079367
+17:10:28 [outbox] job a66d1018 pay 4730583e settled (ok, refund 0%) tx c69f47dd4f
+17:10:32 [outbox] job b6eb012e pay ad448e2b escrow opened on CAMEKF… tx 8be5514daa
+17:10:33 [x402] paid 100000 by GCUZ6I… tx 397cc61708 → job f87897f1 queued
+17:10:37 [outbox] job b6eb012e pay ad448e2b settled (ok, refund 0%) tx aa5fc31014
+17:10:44 [outbox] job f87897f1 pay 397cc617 escrow opened on CAMEKF… tx 0cd1e7e1d5
+17:10:47 [outbox] job f87897f1 pay 397cc617 settled (ok, refund 0%) tx 0ed0927a28
+17:10:48 [x402] paid 100000 by GCUZ6I… tx 945fa9e83d → job fc697f9e queued
+17:10:53 [outbox] job fc697f9e pay 945fa9e8 escrow opened on CAMEKF… tx 860f53e72a
+17:10:59 [outbox] job fc697f9e pay 945fa9e8 settled (ok, refund 0%) tx 97d705a161
+17:11:02 [x402] paid 100000 by GCUZ6I… tx e1444fdd36 → job 344677df queued
+17:11:08 [outbox] job 344677df pay e1444fdd escrow opened on CAMEKF… tx 015e53aa93
+17:11:13 [outbox] job 344677df pay e1444fdd settled (ok, refund 0%) tx 0535828c4c
+17:11:18 [x402] paid 100000 by GCUZ6I… tx 4fead745ed → job 3ebee1ac queued
+17:11:23 [outbox] job 3ebee1ac pay 4fead745 escrow opened on CAMEKF… tx 7c7f37a3a1
+17:11:29 [outbox] job 3ebee1ac pay 4fead745 settled (ok, refund 0%) tx 8ceb61ae91
+17:11:32 [x402] paid 100000 by GCUZ6I… tx ad419167f1 → job ee84a724 queued
+17:11:38 [outbox] job ee84a724 pay ad419167 escrow opened on CAMEKF… tx e12ad4c860
+17:11:43 [outbox] job ee84a724 pay ad419167 settled (ok, refund 0%) tx 7ee05cbcdf
+17:11:48 [x402] paid 100000 by GCUZ6I… tx ba768864fa → job ceb350cc queued
+17:11:53 [outbox] job ceb350cc pay ba768864 escrow opened on CAMEKF… tx 1e35e886f3
+17:11:59 [outbox] job ceb350cc pay ba768864 settled (ok, refund 0%) tx c91963e692
+17:12:02 [x402] paid 100000 by GCUZ6I… tx 7e4f0ac76d → job 44c83b17 queued
+17:12:08 [outbox] job 44c83b17 pay 7e4f0ac7 escrow opened on CAMEKF… tx 1abd2f4a3b
+17:12:13 [outbox] job 44c83b17 pay 7e4f0ac7 settled (ok, refund 0%) tx 61ad8770ac
+17:12:18 [x402] paid 100000 by GCUZ6I… tx aa11bea3ae → job 4a376499 queued
+17:12:23 [outbox] job 4a376499 pay aa11bea3 escrow opened on CAMEKF… tx 4564e0d76e
+17:12:29 [outbox] job 4a376499 pay aa11bea3 settled (ok, refund 0%) tx f1ceb45bda
+17:12:32 [x402] paid 100000 by GCUZ6I… tx 8fab29ad2d → job 663f3fd2 queued
+17:12:38 [outbox] job 663f3fd2 pay 8fab29ad escrow opened on CAMEKF… tx 24ac531dec
+17:12:43 [outbox] job 663f3fd2 pay 8fab29ad settled (ok, refund 0%) tx 3130692336
