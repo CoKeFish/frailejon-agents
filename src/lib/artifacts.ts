@@ -37,6 +37,11 @@ export class ArtifactStore extends EventEmitter {
     return path.join(this.dir, "caatinga.artifacts.json");
   }
 
+  /** Path for logs and /health: relative to the working directory, so no home directory leaks. */
+  get displayFile(): string {
+    return path.relative(process.cwd(), this.file) || this.file;
+  }
+
   async load(): Promise<CaatingaArtifacts> {
     const next = await readArtifacts(this.dir);
     if (!next.networks?.[this.network]) {
@@ -122,7 +127,7 @@ export class ArtifactStore extends EventEmitter {
   }
 
   info() {
-    return { file: this.file, loadedAt: this.loadedAt?.toISOString(), lastError: this.lastError };
+    return { file: this.displayFile, loadedAt: this.loadedAt?.toISOString(), lastError: this.lastError };
   }
 
   private diff(prev: CaatingaArtifacts | undefined, next: CaatingaArtifacts): ContractChange[] {

@@ -212,4 +212,4 @@ await rebuildContractTools("startup");
 store.on("change", (c) => void rebuildContractTools(`${c.contract} ${c.kind} → wasm ${c.after.wasmHash.slice(0, 8)}`).catch((e) => log(`rebuild failed: ${e.message}`)));
 
 await server.connect(new StdioServerTransport());
-log(`ready; contracts from ${store.file}`);
+log(`ready; contracts from ${store.displayFile}`);

@@ -15,12 +15,24 @@ lists them, with links, so the claims below can be checked. Research done on 202
 | [x500](https://devpost.com/software/x500) | — | Automatic refund on failure or SLA miss | *Unverified* (page returned 403) |
 | [IETF draft: x402 refund receipt](https://datatracker.ietf.org/doc/html/draft-hopley-x402-refund-receipt-02) | — | Receipt format only | No orchestration, no escrow |
 | [Trustless Work](https://docs.trustlesswork.com/trustless-work/api-rest/introduction) | **Stellar**, production | Milestone escrow; refunds through a dispute | Not per call, not x402, no SLA measurement |
+| [Accensa contracts](https://github.com/Open-source-contribution-1010/accensa-contracts) | **Stellar** testnet | `RefundVault`: merchant float that pays refunds for x402 payments, within a time window and a cap, optionally gated by an oracle policy; `ReceiptAnchor` stores Merkle roots of receipts | **Closest neighbour on Stellar.** Every refund needs the merchant's authorization; no per-call quality measurement; nobody but the merchant can trigger a refund |
+| [x402-upto-stellar](https://github.com/codekaya/x402-upto-stellar) | **Stellar** testnet | x402 `upto` scheme: lock a cap, settle actual usage, refund the difference; `reclaim` is permissionless after the window | Refund = unused budget (metering), not service quality |
+| [StellarSage](https://github.com/Romansage6/stellarsage) | **Stellar** testnet | 402 → USDC escrow → human answers; full refund if the worker quorum does not agree | Refund by consensus, admin-settled, "no permissionless timeout refund yet" |
+| [Aetheris](https://github.com/olarh0170-netizen/aetheris-stellar-payments) | **Stellar** testnet | Payment channel with off-chain vouchers; payer refunds the remainder after expiry | Time-based remainder, no quality signal |
+| [x402 issue #4122](https://github.com/x402-foundation/x402/issues/4122) / PR #4124 | Stellar (proposal) | `auth-capture` binding with a Soroban escrow (authorize, capture, void, refund, reclaim) | Open proposal; refunds decided by the server, not tied to an SLA |
 
-**On Stellar we found no x402 scheme with an escrow or SLA refund** (searched developers.stellar.org,
-skills.stellar.org and `stellar/x402-stellar`). Here, every paid call opens an escrow keyed by the x402
-settlement transaction, locks part of the provider's bond, and is settled with a refund the server
-computes from measured latency and data freshness (0 / 25 / 50 / 75 %). If the operator never settles,
-anyone can `expire` it after the deadline and the payer gets 100 % back; our keeper does this.
+**Refunds and escrows for x402 already exist on Stellar** (above; an earlier version of this page said
+otherwise, which was wrong). What we did not find, on Stellar or elsewhere in this combination:
+
+- a refund **per call, decided by measured service quality** (latency and freshness → 0 / 25 / 50 / 75 %);
+- an escrow keyed by the x402 settlement tx that stores **request and response hashes**, so the agent can
+  check that what it received is what was settled;
+- a **permissionless `expire`** that refunds 100 % if the operator never settles (our keeper calls it);
+- all of it **surviving contract upgrades and redeploys**, via Caatinga's artifact history.
+
+Accensa is the closest design (merchant-funded vault, receipts anchored on-chain); the differences are who
+can trigger a refund (merchant only there, a deadline anyone can enforce here) and what the receipt
+proves (a Merkle root of receipts there, the hash of the exact response here).
 
 **Honest limit:** x402 on Stellar requires `payTo` to be a `G…` account, so the payment reaches the
 provider first and the escrow is funded from a **pre-posted bond**, not from the payment itself. The
@@ -31,6 +43,7 @@ payer's money. The operator is trusted for `payer` and `amount` in `open` (see `
 
 | Project | What it does | Difference |
 |---|---|---|
+| [Accensa `ReceiptAnchor`](https://github.com/Open-source-contribution-1010/accensa-contracts) | **Stellar**: Merkle roots of x402 receipts anchored on-chain | Batched; its README does not say whether a leaf includes the response hash |
 | [x402 "Offer & Receipt" extension](https://docs.x402.org/extensions/offer-receipt.md) | Server signs a receipt on each 200 (JWS, Ed25519 allowed) | No request or response hash, nothing anchored on-chain |
 | [Cedulon draft](https://datatracker.ietf.org/doc/html/draft-dogru-cedulon-01) | SHA-256 of delivered bytes as evidence | Draft, no Stellar implementation |
 | [Vauban STARK receipts draft](https://datatracker.ietf.org/doc/html/draft-vauban-x402-stark-receipts-00) | Receipts anchored on Starknet | Different chain, ZK-heavy |
@@ -49,6 +62,8 @@ answers `responseMatches: true|false`, and v2 of the contract adds `receipt(requ
 | [StellarMCP](https://claudemarket.ai/mcp/siriuslattice/stellarmcp) (siriuslattice) | Stellar | 17 Horizon/SEP-41 tools; x402 on REST endpoints | Not contract-spec driven |
 | [Stellar-mcp](https://glama.ai/mcp/servers/JulioMCruz/Stellar-mcp) (JulioMCruz) | Stellar | Simulate, invoke, events, deploy | *Not verified in depth*; no artifacts |
 | [stellar-mcp-x402](https://socket.dev/npm/package/stellar-mcp-x402) | Stellar | Horizon data paid with x402 | Data API, not contract tools |
+| [stellar-x402-mcp/monorepo](https://github.com/stellar-x402-mcp/monorepo) | Stellar testnet | MCP + 402 micropayments (SAC transfers, claimable balances, state channel) | Fixed tool set; no artifacts, no refunds |
+| [syronlabs/stellar-mcp](https://github.com/syronlabs/stellar-mcp) | Stellar | Classic + Soroban tools, including contract build/deploy/introspection | General-purpose; not driven by Caatinga artifacts |
 | Vercel `x402-mcp`, Cloudflare `paidTool`, Coinbase `@x402/mcp` | Mostly EVM | Charge per tool call | Not Stellar contracts |
 | SDF x402-MCP ([announcement](https://www.stellar.org/blog/foundation-news/x402-on-stellar)) | Stellar | "In active development" | Not released at the time of writing |
 
@@ -68,6 +83,7 @@ tool (`fx_quote`) pays the API through x402 with a spending cap.
 | [Vigil](https://boxkit-iiv2.vercel.app/docs/vigil) (Boxkit) | Stellar | TTL monitoring, extension, archived-state recovery | *Unverified* (marketing page only) |
 | [Soroban Keeper Network](https://github.com/soroban-tooling/soroban-keeper-network) | Stellar testnet | Generic keeper tasks including TTL extension | Contracts configured by hand |
 | [heranca-stellar](https://github.com/ThaisFReis/heranca-stellar) | Stellar (same event) | Keeper calls a contract `bump` on a schedule, IDs from artifacts | Contract-level bump; does not follow the new WASM code entry |
+| [SDF guide: extending WASM TTL](https://developers.stellar.org/docs/build/guides/conventions/extending-wasm-ttl) | Stellar docs | The base technique we use (`extendFootprintTtl` on the code entry) | Technique, not a service |
 | Chainlink Automation, Gelato, Keep3r | EVM | General keepers | Not Soroban |
 
 Here, the keeper extends the **instance and the WASM code entry** of every contract listed in the
@@ -80,14 +96,15 @@ and alerts on low XLM or low bond. Each action has an idempotency key so restart
 
 At the time of writing, the visible competing repositories (vigia-stellar, caatinga-sentinel, contractops,
 zeemscript's price oracle, sertao-oracle-ai) are indexers, oracles or gateways. Several handle
-`ctg upgrade` well (vigia also detects WASM drift). None of them uses x402, MPP or MCP, and none uses the
-artifacts' `history[]` to keep serving data from a superseded instance.
+`ctg upgrade` well (vigia also detects WASM drift; some keep their own version history). None of them uses
+x402, MPP or MCP, and none that we could see settles or verifies against a superseded instance through the
+artifacts' `history[]`.
 
 ## Summary
 
 | Piece | Already solved elsewhere? | What is new here |
 |---|---|---|
-| SLA escrow for x402 calls | Other chains only (x402r, x402Resolve) | First on Stellar/Soroban that we found; refund decided by measured latency/freshness; permissionless expiry |
-| Verifiable receipts | Drafts and EVM signatures | Request and response hashes anchored in the escrow, verifiable across redeploys |
+| Refunds for x402 calls | Yes, on Stellar too (Accensa, x402-upto, StellarSage) and elsewhere (x402r, x402Resolve) | Refund per call decided by measured latency/freshness, backed by a provider bond, with a permissionless 100 % expiry |
+| Verifiable receipts | Batched on Stellar (Accensa), drafts and EVM signatures elsewhere | Per-call request and response hashes in the escrow, verifiable across redeploys |
 | Contract MCP tools | Partly on Stellar (fixed contract IDs) | Tools generated from on-chain spec of artifact-listed contracts, rebuilt on upgrade |
 | TTL keeper | Partly on Stellar | Driven by artifacts, follows the new code entry after an in-place upgrade |

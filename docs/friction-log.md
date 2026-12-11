@@ -1,28 +1,39 @@
 # Caatinga friction log
 
-Real friction found while building this project with Caatinga, written down as it happened (newest last).
-Each entry has the versions, steps to reproduce, expected vs. actual, the workaround we used and a small
-suggestion. Good surprises are logged too.
+Real friction found while building this project with Caatinga. Entries are numbered in the order we wrote
+them down; the time is when the friction happened (so #6 happened before #5 but was logged later). Each
+entry has the versions, steps to reproduce, expected vs. actual, the workaround we used and a small
+suggestion. Where an upstream issue already exists we link it instead of duplicating it. Good surprises are
+logged too. Code references were checked against the installed 3.14.2, the reference clone (`74b2578`) and
+`main` (3.16.0) on 2026-12-11; none of the open items is fixed in 3.16.0.
 
 **Environment:** Windows 11 Home (10.0.26300), Git Bash + PowerShell 5.1, Node 22.22.0, npm 10,
 Rust 1.95.0 with `wasm32v1-none`, Stellar CLI 28.0.0 (winget `Stellar.StellarCLI`),
-`@caatinga/cli` / `@caatinga/core` / `@caatinga/client` 3.14.2 (pinned exact).
+`@caatinga/cli` / `@caatinga/core` / `@caatinga/client` 3.14.2 (pinned exact), `@stellar/stellar-sdk` 17.5.0.
 
-| # | When (UTC-5) | Area | Severity |
-|---|---|---|---|
-| 1 | 2026-12-11 10:20 | Install on Windows: Stellar CLI not on `PATH` | Low (environment) |
-| 2 | 2026-12-11 10:35 | `@stellar/stellar-sdk` range vs. x402 | Medium |
-| 3 | 2026-12-11 10:40 | `llms.txt` dist-tags out of date | Low (docs) |
-| 4 | 2026-12-11 11:45 | `ctg estimate deploy` fails before the first deploy | Medium (bug) |
-| 5 | 2026-12-11 11:46 | 👍 `deployArgs` + `postDeploy` alias resolution | Positive |
-| 6 | 2026-12-11 11:30 | `defineConfig` type makes defaulted fields required | Low (DX) |
-| 7 | 2026-12-11 12:05 | `buildFeatures: ["v2"]` runs `stellar contract build v2` | Medium (docs/bug) |
-| 8 | 2026-12-11 12:06 | Upgrade window: WASM swapped on-chain before artifacts are written | Medium (lifecycle) |
-| 9 | 2026-12-11 12:14 | `@caatinga/client` cannot reach an `http://` RPC (`allowHttp`) | Medium (bug) |
-| 10 | 2026-12-11 12:15 | RPC outage surfaces as `CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND` | Medium (errors) |
-| 11 | 2026-12-11 12:10 | `ctg doctor` flags a `postDeploy` alias that `ctg deploy` resolves fine | Low (consistency) |
-| 12 | 2026-12-11 12:09 | Generated bindings embed a `networks.<net>.contractId` constant | Low (design) |
-| 13 | 2026-12-11 12:10 | 👍 `history[]` + `@caatinga/client` server-side made upgrades boring | Positive |
+| # | When (UTC-5) | Area | Kind | Upstream |
+|---|---|---|---|---|
+| 1 | 12-11 10:20 | Stellar CLI not on `PATH` after winget install | Environment | — |
+| 2 | 12-11 10:35 | `@stellar/stellar-sdk` 17 (needed by x402) vs. last-tested 16.0.1 | Compatibility | related [#384](https://github.com/Dione-b/caatinga/issues/384) |
+| 3 | 12-11 10:40 | `llms.txt` dist-tags out of date | Docs | **fixed on `main`** |
+| 4 | 12-11 11:45 | `ctg estimate deploy` cannot estimate a first deploy | Known | [#358](https://github.com/Dione-b/caatinga/issues/358) |
+| 5 | 12-11 11:46 | 👍 `deployArgs` + `postDeploy` alias resolution | Positive | — |
+| 6 | 12-11 11:30 | `defineConfig` type makes defaulted fields required | Bug (types) | new |
+| 7 | 12-11 12:05 | `buildFeatures` documented two different ways | Docs conflict | new |
+| 8 | 12-11 12:06 | In-place upgrade window + unwrapped `TypeError` from the client | Lifecycle / errors | new |
+| 9 | 12-11 12:14 | `@caatinga/client` cannot reach an `http://` RPC | Bug | new |
+| 10 | 12-11 12:15 | RPC outage reported as "source account does not exist" | Error message (root cause in stellar-sdk) | new |
+| 11 | 12-11 12:10 | `ctg doctor` advisory on a `postDeploy` alias that deploy resolves | UX | new |
+| 12 | 12-11 12:09 | Generated bindings export a contract ID constant | Design | new |
+| 13 | 12-11 12:10 | 👍 `history[]` + `@caatinga/client` made upgrades boring | Positive | — |
+| 14 | 12-11 12:47 | `ctg deploy --upgrade` deployed a stale WASM (deploy does not build) | Footgun | new |
+| 15 | 12-11 11:40 | Backend-only project must declare `frontend.framework: "vite-react"` | DX | related #104 (closed) |
+| 16 | 12-11 11:45 | `metadata.gitCommit` does not flag a dirty tree | Audit trail | new |
+| 17 | 12-11 12:06 | Generated bindings are static across an in-place upgrade | Docs | new |
+| 18 | 12-11 11:20 | External contracts (USDC SAC) have no place in config/artifacts | Known | [#386](https://github.com/Dione-b/caatinga/issues/386) |
+| 19 | 12-11 12:00 | Instance/code TTL left to the application | Known | [#359](https://github.com/Dione-b/caatinga/issues/359) |
+| 20 | 12-11 12:30 | `isMainnetNetwork` exported but not in `docs/public-api.md` | Docs | new |
+| 21 | 12-11 12:46 | 👍 `ctg invoke` alias resolution and `smoke` `equals` | Positive | — |
 
 ---
 
@@ -32,146 +43,210 @@ Rust 1.95.0 with `wasm32v1-none`, Stellar CLI 28.0.0 (winget `Stellar.StellarCLI
   `stellar --version` → `command not found`; `npx ctg doctor` then cannot find the CLI.
 - **Found at:** `C:\Program Files (x86)\Stellar CLI\stellar.exe`, not added to the current session `PATH`.
 - **Workaround:** `export PATH="/c/Program Files (x86)/Stellar CLI:$PATH"` (or open a new terminal).
-- **Suggestion:** in `docs/getting-started.md`, add a one-line Windows note: the winget install path and
-  "open a new terminal". This is a Stellar CLI/winget issue, not a Caatinga bug, but `ctg doctor` is
-  where a Windows user first notices it.
+- **Suggestion:** a one-line Windows note in `docs/getting-started.md` (winget path, "open a new terminal").
+  This is a Stellar CLI/winget issue, not a Caatinga bug, but `ctg doctor` is where a Windows user first notices it.
 
 ### 2. x402 on Stellar needs `@stellar/stellar-sdk` 17, Caatinga last-tested is 16.0.1
 
 - **Steps:** `npm i -E @x402/stellar@2.34.0 @caatinga/cli@3.14.2` → `@x402/stellar` declares
-  `@stellar/stellar-sdk ^17.4.0`. Every `ctg` command and `ctg doctor` then prints
+  `@stellar/stellar-sdk ^17.4.0`. Every `ctg` command then prints
   `STELLAR_SDK_UNTESTED_VERSION: @stellar/stellar-sdk 17.5.0 is newer than the last-tested 16.0.1`.
-- **Expected:** a project that combines Caatinga with Stellar's official agentic-payments stack (x402)
-  runs without a permanent warning.
 - **Actual:** the advisory is non-fatal (as `docs/stellar-sdk-version-contract.md` says) and the bindings
-  generated with 17.5.0 worked for us, but the warning is noise on every command.
-- **Workaround:** keep 17.5.0 and ignore the advisory.
-- **Suggestion:** validate the binding fixtures against SDK 17.x and bump the last-tested version, since
-  x402 and MPP (the SDF agentic-payment priority) both require it.
+  generated with 17.5.0 worked, but the warning is noise on every command. `docs/client.md` (432-436) only
+  describes SDK 16.
+- **Suggestion:** validate the fixtures against 17.x, since x402 and MPP (SDF's agentic-payment stack) both
+  require it. Related: [#384](https://github.com/Dione-b/caatinga/issues/384) (16.0.1 failing on current testnet).
 
-### 3. `llms.txt` lists stale dist-tags
+### 3. `llms.txt` listed stale dist-tags — fixed upstream
 
-- **Steps:** `llms.txt` (commit `74b2578`) says "latest **3.14.1**, next **3.12.0**".
-  `npm view @caatinga/cli dist-tags` on 2026-12-11 → `latest: 3.14.2`, `next: 3.16.0`.
-  `ctg doctor` on 3.14.1 also prints "the 'latest' npm tag is 3.14.2".
-- **Suggestion:** generate the version line of `llms.txt` from `npm view` in the release script, or drop
-  the hardcoded numbers. LLM agents follow this file literally and pin the wrong version.
+- **Steps:** `llms.txt` at `74b2578` said "latest **3.14.1**, next **3.12.0**"; `npm view @caatinga/cli dist-tags`
+  on 2026-12-11 → `latest: 3.14.2`, `next: 3.16.0`.
+- **Status:** `main` no longer hardcodes the dist-tags in `llms.txt`. Kept here because our clone predates it.
 
-### 4. `ctg estimate deploy` cannot estimate the first deploy (WASM not uploaded yet)
+### 4. `ctg estimate deploy` cannot estimate the first deploy — already reported as #358
 
-- **Steps (reproducible):**
-  1. Fresh contract that has never been uploaded, with constructor args in `deployArgs`.
-  2. `npx ctg build sla_escrow`
-  3. `npx ctg estimate deploy sla_escrow --network testnet --source deployer`
-- **Actual:** `⚠ Fee estimate unavailable: Command failed: stellar tx simulate --source-account deployer
-  --network testnet AAAA…` and `simulation did not produce a parseable transaction fee`
-  (full output in `evidence/01-estimate.txt`).
-- **Then:** after `ctg deploy` uploaded the WASM, the same estimate command works
-  (`Resource fee: 522721 stroops`).
-- **Cause (our reading):** the estimate simulates only the `createContract` host function for the WASM
-  hash; when that hash is not on the network yet the simulation fails, and the upload cost is never
-  estimated either.
-- **Expected:** estimate the upload + create cost before the first deploy (that is when it is most
-  useful), or say clearly "WASM not uploaded yet: only create cost can be estimated after upload".
-- **Workaround:** none needed for testnet; we deployed and re-ran it.
-- **Suggestion:** simulate `uploadContractWasm` first (or detect the missing code entry) and print a
-  specific message instead of the raw failing `stellar tx simulate` command line.
+- **Steps:** never-uploaded contract with `deployArgs` → `npx ctg build sla_escrow` →
+  `npx ctg estimate deploy sla_escrow --network testnet --source deployer`.
+- **Actual:** `⚠ Fee estimate unavailable … simulation did not produce a parseable transaction fee`
+  (`evidence/01-estimate.txt`). After `ctg deploy` uploaded the WASM, the same command works (`522721 stroops`).
+- **Note:** `docs/cli.md` (140-141) documents the estimate as advisory, so this is expected behaviour; the
+  missing upload cost is [#358](https://github.com/Dione-b/caatinga/issues/358). Our data point: the
+  estimate is unavailable exactly when it is most useful (before the first deploy).
 
 ### 5. 👍 `deployArgs` placeholders and `postDeploy` alias resolution just worked
 
 - `deployArgs.admin: "${source.address}"` resolved to the deployer, and the `postDeploy` hook
   `set_operator { operator: "frailejon-operator" }` resolved the Stellar CLI alias to its `G…` address.
-  One `ctg deploy` gave us a contract whose admin and operator are different identities, with no
-  address copied by hand. `resolvedDeployArgs` and build `metadata` in the artifacts make the deploy
-  auditable.
+  One `ctg deploy` gave us a contract whose admin and operator are different identities, with no address
+  copied by hand. `ctg deploy --upgrade` re-ran the hook on the new instance.
 
 ### 6. `defineConfig` requires fields that the schema defaults
 
-- **Steps:** in `caatinga.config.ts`, write a contract without `dependsOn` (the docs say it defaults to
-  `[]`) and a `postDeploy` hook without `kind`. `npx tsc --noEmit` fails on the config file.
-- **Cause:** `defineConfig(config: CaatingaConfig)` and `CaatingaConfig = z.infer<typeof CaatingaConfigSchema>`
-  (`packages/core/src/config/config.schema.ts:115`). `z.infer` is the zod *output* type, where a field
-  with `.default()` is required. The CLI accepts the file (it parses with the schema); only TypeScript complains.
-- **Workaround:** write `dependsOn: []`, `kind: "invoke"`, `args: {}` explicitly.
-- **Suggestion:** type the parameter as `z.input<typeof CaatingaConfigSchema>` so the editor matches the docs.
+- **Steps:** in `caatinga.config.ts`, omit `dependsOn` on a contract (docs: defaults to `[]`) or `kind` on a
+  `postDeploy` hook, then `npx tsc --noEmit` with the config file included in `tsconfig.json`.
+- **Cause:** `defineConfig(config: CaatingaConfig)` (`define-config.ts:3`) with
+  `CaatingaConfig = z.infer<typeof CaatingaConfigSchema>` (`config.schema.ts:115`). `z.infer` is the zod
+  *output* type, where every `.default()` field is required. The CLI accepts the file; only TypeScript complains.
+- **Affected fields we hit or checked:** `dependsOn`, `postDeploy[].kind`, `postDeploy[].args`,
+  `smoke.reads[].args`, `frontend.framework`. The official examples (`docs/config.md` 12-15 and 143-148,
+  `packages/templates/react-vite-counter/caatinga.config.ts`) would fail the same way; it goes unnoticed
+  because the template's `tsconfig.json` only includes `src`.
+- **Workaround:** spell the defaulted fields out (see our `caatinga.config.ts`).
+- **Suggestion:** type the parameter as `z.input<typeof CaatingaConfigSchema>`.
 
-### 7. `buildFeatures` takes raw CLI flags, but the docs describe Cargo feature names
+### 7. `buildFeatures` is documented two different ways
 
-- **Steps:** `buildFeatures: ["v2"]` on a contract, then `SLA_ESCROW_V2=1 npx ctg upgrade sla_escrow --network testnet --source deployer`.
-- **Actual:** `CAATINGA_BUILD_FAILED — Command failed: stellar contract build v2 — error: unexpected argument 'v2' found`
-  (`evidence/05-ctg-upgrade.txt`, first block). This happened in the middle of a live upgrade demo.
-- **Cause:** `build-contract.ts:27` spreads the array straight into argv:
-  `["contract", "build", ...buildFeatures]`. `docs/config.md` describes the field as "Cargo features
-  passed to `stellar contract build`", which reads like feature names. Only `docs/internal/CAATINGA_GAPS.md`
-  shows the real shape: `['--no-default-features', '--features', 'testnet']`.
+- **Steps:** `buildFeatures: ["v2"]` (reading `docs/config.md`: "Cargo features passed to `stellar contract build`"),
+  then `SLA_ESCROW_V2=1 npx ctg upgrade sla_escrow --network testnet --source deployer`.
+- **Actual:** `CAATINGA_BUILD_FAILED — Command failed: stellar contract build v2 — error: unexpected argument
+  'v2' found` (`evidence/05-ctg-upgrade.txt`, first block), in the middle of a live upgrade.
+- **Cause:** `build-contract.ts:27` spreads the array into argv (`["contract", "build", ...buildFeatures]`).
+  `llms-full.txt` (245, 647) documents that correctly ("passed directly to `stellar contract build` as CLI
+  args"); `docs/config.md:52` reads as feature names. The two docs disagree.
 - **Workaround:** `buildFeatures: ["--features", "v2"]`.
-- **Suggestion:** either fix the docs row with that example, or accept bare names (entries that do not
-  start with `-` become `--features a,b`). Validating in `ctg doctor` would also catch it before a deploy.
+- **Suggestion:** align `config.md:52` with `llms-full.txt` and add the example
+  `["--no-default-features", "--features", "testnet"]`.
 
-### 8. Upgrade window: the WASM changes on-chain a few seconds before `caatinga.artifacts.json` does
+### 8. In-place upgrade window, and a `TypeError` that escapes the client unwrapped
 
-- **What we saw** (`evidence/05-*.log`): `ctg upgrade` started 17:05:39 UTC; artifacts were rewritten at
-  17:05:59.9 (`supersededAt`). In between, our worker's `settle` through `@caatinga/client` (built from
-  the *old* artifacts) failed once at 17:05:58 (most likely because of the swap: it never happened outside this window) with a plain `TypeError: Cannot read properties of
-  undefined (reading 'type')` — not a `CAATINGA_*` error. The job was parked and settled fine one minute later.
-- **Why it matters:** a backend that treats the artifacts as the source of truth (as Caatinga asks)
-  is briefly out of sync with the chain during every in-place upgrade, and nothing tells it so.
-- **What we did:** when a call fails with a non-contract error, the worker compares the on-chain WASM
-  hash (`getContractWasmByContractId`) with the artifact's `wasmHash`; if they differ it logs
-  `UPGRADE_IN_PROGRESS` and retries in 3 s instead of parking the job (`src/worker/outbox.ts`, test in
-  `test/worker.test.ts`).
-- **Suggestion:** write a `pendingUpgrade: { wasmHash, startedAt }` marker to the artifacts before
-  invoking `upgrade(...)`, or document the window in `docs/upgrade.md` so service authors handle it.
+- **What happens:** `upgrade-contract.ts` invokes `upgrade(...)` (121-161), then collects metadata (163),
+  then writes the artifacts (170-195). For several seconds the chain runs the new WASM while
+  `caatinga.artifacts.json` still names the old one. A service that follows the artifacts (as Caatinga asks)
+  is briefly out of sync, and nothing tells it so.
+- **What we saw, twice:** a `settle` simulated against v1 and executed after the swap failed on-chain.
+  Most likely cause: its footprint was computed against the old code entry. The failure reached us as a bare
+  `TypeError: Cannot read properties of undefined (reading 'type')`:
+  - First run (`evidence/05-api-during-upgrade.log:18`, before our fix): the job was parked as fatal.
+  - Second run (`evidence/11-api-during-upgrade.log`, 17:49:43): classified as an unknown outcome,
+    reconciled and settled 5 s later.
+- **Why a `TypeError`:** on a FAILED transaction stellar-sdk leaves `returnValue` undefined and its `result`
+  getter throws. `normalizeSubmitResult` in `@caatinga/client` reads `.result` (dist `index.js` ~577) and the
+  error is rethrown without a `CAATINGA_*` code (`caatinga-contract-client.ts` 283-290). `docs/client.md:443`
+  says "Client failures use public CAATINGA_* codes". The transaction hash is also lost.
+- **What we did:** treat it as `TX_OUTCOME_UNKNOWN` and reconcile with `get()` before retrying; when the
+  on-chain WASM differs from the artifact we log `UPGRADE_IN_PROGRESS` and retry in 3 s (`src/worker/outbox.ts`).
+- **Suggestions** (upgrade behaviour is frozen per `architecture-freeze.md:29`, so doc and inspection only):
+  - Wrap that path as `CAATINGA_XDR_SUBMIT_FAILED` with the transaction hash.
+  - Document the window in `tutorials/contract-upgrade.md`.
+  - Let `ctg inspect` compare the **on-chain** WASM with the artifact. Today it compares local vs. artifact
+    (`docs/cli.md` 160-166); we wrote `onChainWasmHash` ourselves for the same check.
+  - Add a `recovery-scenarios.md` row for "CLI died after the invoke, before writing artifacts", where the
+    drift becomes permanent.
 
 ### 9. `@caatinga/client` cannot talk to an `http://` RPC
 
 - **Steps:** `createCaatingaClient({ network: { rpcUrl: "http://localhost:8099", ... }, ... })` with
   generated bindings, then `.read("stats")`.
 - **Actual:** `Cannot connect to insecure Soroban RPC server if 'allowHttp' isn't set`.
-- **Cause:** the default binding adapter does `new binding.Client({ contractId, publicKey, rpcUrl,
-  networkPassphrase })` and never passes `allowHttp`; `CaatingaClientConfig` has no option for it. This also
-  affects a local quickstart node (`http://localhost:8000/soroban/rpc`), which Caatinga itself supports.
-- **Workaround:** wrap the binding's `Client` class and add `allowHttp` when the URL is `http://`
-  (`src/lib/escrow.ts`, `Binding`).
-- **Suggestion:** pass `allowHttp: rpcUrl.startsWith("http://")` in `createDefaultBindingAdapter`, or
-  expose it on the network config.
+- **Cause:** `default-binding-adapter.ts` (39-44) builds `new binding.Client({ contractId, publicKey, rpcUrl,
+  networkPassphrase })` with no `allowHttp`. `CaatingaClientConfig` has no option for it, and
+  `CaatingaContractRegistration` (`types.ts` 27-30) does not accept a custom adapter. That leaves wrapping
+  the binding's `Client` class as the only way in. It also affects a local quickstart node, which Caatinga supports.
+- **Workaround:** subclass the generated `Client` and add `allowHttp` (plus an RPC server with a timeout,
+  see below) in `src/lib/escrow.ts`.
+- **Suggestion:** pass `allowHttp: rpcUrl.startsWith("http://")` in the default adapter, or expose it on the
+  network config. A `timeout` option would help too: the SDK default is no timeout, so a hung RPC hangs every call.
 
 ### 10. An RPC outage is reported as "source account does not exist"
 
 - **Steps:** run the service through `scripts/rpc-proxy.ts` and switch it to `down` (HTTP 503).
-- **Actual:** every call fails with `CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does
-  not exist on the selected Stellar network` (`evidence/07-fault-injection.log`, scenario 1). The account exists;
-  the RPC is down.
-- **Impact:** an operator reading the log would go fund an account instead of checking the RPC.
-  We classify that code as retryable anyway, so the outbox drained once the RPC came back.
-- **Suggestion:** distinguish transport failures (`CAATINGA_RPC_UNAVAILABLE`, with the HTTP status)
-  from a real 404 on `getAccount`.
+- **Actual:** `CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does not exist on the
+  selected Stellar network` (`evidence/07-fault-injection.log`, scenario 1). The account exists; the RPC is down.
+- **Root cause (not Caatinga's):** stellar-sdk 17.5.0 `rpc.Server.getAccountEntry` catches *any* error and
+  rethrows `Account not found: G…`. Caatinga classifies that text exactly as documented (`docs/errors.md:88`).
+- **Suggestions:** a note in `errors.md:88` ("can also mean the RPC is unreachable"), and an issue in
+  js-stellar-sdk to keep the original `cause`. We classify the code as retryable, so the outbox drained
+  once the RPC came back.
 
-### 11. `ctg doctor` warns about a `postDeploy` alias that `ctg deploy` resolves
+### 11. `ctg doctor` advisory on a `postDeploy` alias that `ctg deploy` resolves
 
 - **Steps:** `postDeploy: [{ method: "set_operator", args: { operator: "frailejon-operator" } }]`
-  (a Stellar CLI alias), `ctg deploy` (works, see #5), then `ctg doctor --network testnet --source deployer`.
-- **Actual:** `✗ sla_escrow.set_operator arg "operator" = "frailejon-operator" — Use ${source.address} or a
-  resolved G... address`. Deploy resolved it; doctor marks it as an error.
-- **Suggestion:** make `doctor-post-deploy.ts` use the same alias resolution as `resolve-method-args.ts`
-  (resolve the alias with the Stellar CLI and only warn if that fails).
+  (a Stellar CLI alias), `ctg deploy` (works, #5), then `ctg doctor --network testnet --source deployer`
+  (`evidence/12-ctg-status-inspect-doctor.txt`).
+- **Actual:** under `Post-deploy args (advisory):` it prints `✗ sla_escrow.set_operator arg "operator" =
+  "frailejon-operator" — Use ${source.address} or a resolved G... address`. This is documented advisory
+  behaviour (`config.md:160`, `cli.md:71`), so not a bug. What confuses:
+  - The `✗` symbol on an advisory reads like a failed check in the first command a newcomer runs.
+  - There is no placeholder for a **second** identity's address: `${source.address}` only covers the
+    deployer, so the only warning-free option is pasting a `G…`.
+- **Suggestion:** use `!` for advisories, or a placeholder such as `${identity:frailejon-operator}`.
 
 ### 12. Generated bindings export a contract ID constant
 
-- `src/contracts/generated/sla_escrow/src/index.ts` exports `networks.testnet.contractId`. After
-  `ctg deploy --upgrade` the constant is regenerated (good), but any code that imported it between deploy
-  and `ctg generate` would talk to the old instance. It is an easy way to "hardcode" a contract ID
-  without noticing. Our service never imports it; it always goes through the artifacts.
-- **Suggestion:** a header comment in the generated file pointing to `caatinga.artifacts.json` /
-  `@caatinga/client` as the runtime source of truth.
+- `src/contracts/generated/sla_escrow/src/index.ts` exports `networks.testnet.contractId` (emitted by
+  `stellar-sdk generate`, `docs/cli.md:208`). Code that imports it has effectively hardcoded a contract ID.
+  If `ctg generate` fails after a deploy, the deploy still succeeds (`cli.md:112`) and the constant stays stale.
+  Our service imports the bindings for types and the `Client` class, but never reads that constant: IDs
+  always come from the artifacts.
+- **Suggestion:** Caatinga already post-processes the package (`cli.md:219`); a header comment there pointing
+  to `caatinga.artifacts.json` / `@caatinga/client` as the runtime source of truth would cost one line.
 
 ### 13. 👍 Upgrades were boring, which is the point
 
 - `history[]` entries carry `contractId`, `wasmHash`, `supersededAt`, `reason` and `upgradeType`. That was
   all we needed to (a) settle escrows on the instance that opened them after a redeploy and (b) verify old
   receipts (`evidence/06-receipt-from-history.json`).
-- `@caatinga/client` works server-side with a 20-line `CaatingaWalletAdapter` over a `Keypair`; the
-  stable `CAATINGA_*` codes made the retry classifier simple (`src/lib/retry.ts`).
-- `ctg deploy --upgrade` re-ran `postDeploy` on the new instance, so the operator role carried over
-  without a manual step.
+- `@caatinga/client` worked server-side with a ~20-line `CaatingaWalletAdapter` over a `Keypair`. The docs are
+  explicit that backend signing is out of scope (`client.md:40`, `signing-strategy.md:58`), so the adapter is
+  our code (`docs/key-management.md`). Question for the maintainer: is a server-side adapter a supported pattern?
+- The stable `CAATINGA_*` codes cover most of our retry classifier (`src/lib/retry.ts`). We still match a few
+  transport messages by text (timeouts, `ECONNRESET`).
 
+### 14. `ctg deploy --upgrade` deployed a stale WASM
+
+- **Steps:** last build was v2 (`SLA_ESCROW_V2=1 … ctg upgrade`). Then, intending a fresh v1 instance:
+  `npx ctg deploy --upgrade --network testnet --source deployer` (no env var).
+- **Actual:** the new instance reports `version() = 2` (`evidence/10-ctg-deploy-v1-instance.txt`). `ctg deploy`
+  does not build; it deployed the v2 WASM left on disk. By design (the pipeline is `build → deploy`,
+  `cli.md:246`), unlike `ctg upgrade`, which builds unless `--no-build` (`cli.md:121`).
+- **Workaround:** `ctg build` first, or an in-place `ctg upgrade` (which builds) to the intended version.
+- **Suggestion:** when the config's `buildFeatures` differ from those of the WASM on disk, or the WASM is older
+  than the contract sources, have `deploy` warn. The asymmetry with `upgrade` is easy to miss.
+
+### 15. A backend-only project must declare a React frontend
+
+- `ctg generate` requires `frontend.bindingsOutput` (`binding-freshness.ts:16`), and `frontend.framework` only
+  accepts `"vite-react"`. So this Node service declares `frontend: { framework: "vite-react", ... }`
+  (`caatinga.config.ts`), and after every deploy the CLI suggests `npm run dev`
+  (`evidence/06-ctg-redeploy.txt`). Related: #104 (closed) and 3.14.2's fix for `doctor`/`status`.
+- **Suggestion:** a backend-only config example in the docs, or a `bindings.output` key outside `frontend`.
+
+### 16. `metadata.gitCommit` does not flag a dirty working tree
+
+- The first deploy recorded `gitCommit: a12b6c11` (our bootstrap commit), but the contract it deployed was
+  only committed a minute later in `4b2d236`. `metadata.ts` (16-20) reads `HEAD` only.
+- **Suggestion:** an optional `gitDirty: true` (allowed by `architecture-freeze.md:24`) or a warning. Without it,
+  the audit trail can point to a commit that does not contain the deployed code.
+
+### 17. Generated bindings are static across an in-place upgrade
+
+- After `ctg upgrade` to v2 (which adds `receipt()`), a running service still uses the v1 binding it imported:
+  it can call v1 methods on v2 (compatible ABI) but not `receipt()` until it restarts. `ctg upgrade` also only
+  regenerates bindings with `--generate` (`cli.md` 127-129). Our MCP server avoids the problem by building its
+  tools from the **on-chain** spec (`src/mcp/main.ts`).
+- **Suggestion:** a note in `tutorials/contract-upgrade.md`: keep the ABI backward-compatible, or restart.
+
+### 18. External contracts have no place in config or artifacts — #386
+
+- The escrow takes Circle's testnet USDC SAC as a constructor arg. It is not deployed by Caatinga, so we import
+  its address from `@x402/stellar` in `caatinga.config.ts`. Our use case: a payment service whose token must
+  match the x402 asset exactly. Tracked in [#386](https://github.com/Dione-b/caatinga/issues/386).
+
+### 19. Instance and code TTL are left to the application — #359
+
+- Our keeper extends the instance and WASM code entries with `extendFootprintTtl`
+  (`src/keeper/main.ts`, `evidence/04-keeper-ttl.txt`), and after `ctg upgrade` it switches to the new code
+  entry. Data point for [#359](https://github.com/Dione-b/caatinga/issues/359): the code entry is the one
+  that changes on every in-place upgrade, so a `ctg extend` should follow the artifact's `wasmHash`.
+
+### 20. `isMainnetNetwork` is exported but not in the public API manifest
+
+- `@caatinga/core` exports it (`packages/core/src/index.ts:62`), but `docs/public-api.md` lists it in no tier.
+  We switched to comparing the network passphrase with `Networks.PUBLIC`. Suggestion: list it (Tier 2) or stop exporting it.
+
+### 21. 👍 `ctg invoke` and `smoke` `equals`
+
+- `ctg invoke sla_escrow.withdraw_bond --source deployer -- --to frailejon-provider --amount 10000000` resolved
+  the alias and moved the bond out of a superseded instance with no script (`evidence/10-withdraw-bond-old-instance.txt`).
+- `smoke.reads[].expect: { matcher: "equals", value: 2 }` turns `ctg smoke` into an upgrade check: against
+  the v2 contract with a v1 config it fails with `expect failed — got: 2` (`evidence/09-smoke-v2.txt`).

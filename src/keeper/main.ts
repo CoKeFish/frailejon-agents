@@ -178,4 +178,4 @@ http
 
 await tick();
 setInterval(() => void tick(), config.keeper.intervalMs);
-log(`[keeper] watching ${store.contractNames().join(", ")} from ${store.file} (${CONTRACT} escrow expiry enabled)`);
+log(`[keeper] watching ${store.contractNames().join(", ")} from ${store.displayFile} (${CONTRACT} escrow expiry enabled)`);

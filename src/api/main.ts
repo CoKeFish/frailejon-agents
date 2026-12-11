@@ -280,6 +280,6 @@ worker.start();
 app.listen(config.apiPort, () => {
   const c = escrow.current();
   log(`[api] listening on ${config.apiUrl} (network ${config.network.name}, rpc ${config.network.rpcUrl})`);
-  log(`[api] ${CONTRACT} resolved from ${store.file}: ${c.contractId} wasm ${c.wasmHash.slice(0, 12)}…`);
+  log(`[api] ${CONTRACT} resolved from ${store.displayFile}: ${c.contractId} wasm ${c.wasmHash.slice(0, 12)}…`);
   log(`[api] payTo ${payTo} · operator ${operator.publicKey()} · price ${config.price}`);
 });
