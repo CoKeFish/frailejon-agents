@@ -1,0 +1,33 @@
+{
+  "project": "frailejon-agents",
+  "networks": {
+    "testnet": {
+      "contracts": {
+        "sla_escrow": {
+          "contractId": "CCUXZJR6KUWIE6CFYAIE4CUE74BXX7RERSHQCDAILL7C5MMJV6ATF7PM",
+          "wasmHash": "1d1d5b3f91adc29f0aeb6a8d3d806f94e93b9075f927c8da5945c96a8c50823e",
+          "deployedAt": "2026-12-11T16:46:54.222Z",
+          "sourcePath": "./contracts/sla_escrow",
+          "wasmPath": "./contracts/sla_escrow/target/wasm32v1-none/release/sla_escrow.wasm",
+          "dependencies": [],
+          "resolvedDeployArgs": {
+            "admin": "GAS563JGZCRRXIWFUXZA33UDA5FBAUCMLFLCE74U3TTONZAEB5HPQ6UA",
+            "token": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"
+          },
+          "metadata": {
+            "gitCommit": "a12b6c11ea988d4ecab2b0d795b6888bcd97adff",
+            "rustcVersion": "rustc 1.95.0 (59807616e 2026-04-14)",
+            "caatingaVersion": "3.14.2",
+            "network": "testnet",
+            "timestamp": "2026-12-11T16:46:54.219Z",
+            "checksum": "1d1d5b3f91adc29f0aeb6a8d3d806f94e93b9075f927c8da5945c96a8c50823e"
+          }
+        }
+      },
+      "dependencyGraph": {
+        "sla_escrow": []
+      }
+    }
+  },
+  "version": 2
+}

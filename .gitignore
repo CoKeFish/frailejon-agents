@@ -6,3 +6,12 @@ dist/
 !.env.example
 *.log
 .DS_Store
+
+# Agentes y criterios de validación locales (no se publican)
+.claude/agents/
+.claude/criterios/
+.claude/settings.local.json
+contracts/*/target/
+*.db
+*.db-*
+data/

@@ -1,0 +1,5 @@
+ℹ Network: testnet (flag)
+ℹ Deploy estimate: sla_escrow
+ℹ WASM: contracts\sla_escrow\target\wasm32v1-none\release\sla_escrow.wasm
+⚠ Fee estimate unavailable: Command failed: stellar tx simulate --source-account deployer --network testnet AAAAAgAAAAAl320myKMbosWl8g3ugwdKEFBMWVYif5Tc5ubkBA9O+AAAAGQAXhuXAAAADgAAAAAAAAAAAAAAAQAAAAAAAAAYAAAAAwAAAAAAAAAAAAAAACXfbSbIoxuixaXyDe6DB0oQUExZViJ/lNzm5uQED0746Qb69ivWc1MlIUzIV2sJLwInZEOdxhgan5D979UsmxwAAAAAHR1bP5Gtwp8K62qNPYBvlOk7kHX5J8jaWUXJaoxQgj4AAAACAAAAEgAAAAAAAAAAJd9tJsijG6LFpfIN7oMHShBQTFlWIn+U3Obm5AQPTvgAAAASAAAAAVBFzV7Acpp2j9WtAlBYUt9PAo3Ogw5axSIJukhIOy8BAAAAAAAAAAAAAAAA
+⚠ Fee estimate unavailable — simulation did not produce a parseable transaction fee.

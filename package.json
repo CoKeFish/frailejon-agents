@@ -1,0 +1,52 @@
+{
+  "name": "frailejon-agents",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SLA-backed paid API for AI agents on Soroban: x402 payments, on-chain escrow receipts, a lifecycle keeper and an MCP server, all resolving contract IDs from Caatinga artifacts.",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build:contract": "ctg build sla_escrow",
+    "deploy": "ctg deploy --network testnet --source ${CAATINGA_SOURCE:-deployer}",
+    "upgrade": "ctg upgrade sla_escrow --network testnet --source ${CAATINGA_SOURCE:-deployer}",
+    "generate": "ctg generate --network testnet",
+    "status": "ctg status --network testnet",
+    "doctor": "ctg doctor --network testnet --source ${CAATINGA_SOURCE:-deployer}",
+    "smoke": "ctg smoke --network testnet --source ${CAATINGA_SOURCE:-deployer}",
+    "test:contract": "cargo test --manifest-path contracts/sla_escrow/Cargo.toml",
+    "test:service": "node --import tsx --test test/*.test.ts",
+    "test": "npm run test:contract && npm run test:service",
+    "typecheck": "tsc --noEmit",
+    "api": "tsx src/api/main.ts",
+    "keeper": "tsx src/keeper/main.ts",
+    "mcp": "tsx src/mcp/main.ts",
+    "agent": "tsx scripts/agent-loop.ts",
+    "setup:accounts": "tsx scripts/setup-accounts.ts",
+    "setup:bond": "tsx scripts/deposit-bond.ts",
+    "rpc-proxy": "tsx scripts/rpc-proxy.ts",
+    "faults": "tsx scripts/fault-injection.ts"
+  },
+  "dependencies": {
+    "@caatinga/cli": "3.14.2",
+    "@caatinga/client": "3.14.2",
+    "@caatinga/core": "3.14.2",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@stellar/stellar-sdk": "17.5.0",
+    "@x402/core": "2.34.0",
+    "@x402/express": "2.34.0",
+    "@x402/fetch": "2.34.0",
+    "@x402/stellar": "2.34.0",
+    "dotenv": "17.4.2",
+    "express": "5.3.0",
+    "zod": "3.25.76",
+    "buffer": "^6.0.3"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "22.20.8",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

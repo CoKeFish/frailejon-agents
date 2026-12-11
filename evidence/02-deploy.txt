@@ -1,0 +1,18 @@
+ℹ Network: testnet (flag)
+✔ Deploy complete
+
+ℹ [deployed] sla_escrow
+ℹ   Contract ID: CCUXZJR6KUWIE6CFYAIE4CUE74BXX7RERSHQCDAILL7C5MMJV6ATF7PM
+ℹ Artifacts updated: caatinga.artifacts.json
+
+✔ Wire complete
+ℹ   sla_escrow.set_operator
+ℹ   sla_escrow.version
+Warning: @stellar/stellar-sdk 17.5.0 is newer than the last-tested 16.0.1; binding output may differ.
+  Pin @stellar/stellar-sdk to the last-tested version in package.json, or update Caatinga fixtures after validating generate output.
+
+✔ Bindings generated
+ℹ   sla_escrow → ./src/contracts/generated/sla_escrow
+
+ℹ Next:
+ℹ   npm run dev

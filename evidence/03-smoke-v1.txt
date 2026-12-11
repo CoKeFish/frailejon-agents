@@ -1,0 +1,4 @@
+ℹ Network: testnet (flag)
+✔ sla_escrow.version
+✔ sla_escrow.stats
+✔ Smoke passed (2 reads)
