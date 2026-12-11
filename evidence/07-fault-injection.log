@@ -1,0 +1,47 @@
+17:15:36    api│ 17:15:36 [api] listening on http://localhost:4031 (network testnet, rpc http://localhost:8099)
+17:15:36    api│ 17:15:36 [api] sla_escrow resolved from C:\Users\rrtc2\dev\personal\web3\caatinga-bounties\frailejon-agents\caatinga.artifacts.json: CAMEKFKIEP6WTBSYGOPIEU3LWSVALUXB72N2RURQHWOVIHLVDIKKRQ7L wasm 765cf21f7c86…
+17:15:36    api│ 17:15:36 [api] payTo GDHG4HY5Z2NEI3QAB4FDUBX4C4ONNYGVHCEQFUIOSSHHEQMJ5LGEHKRU · operator GCYSVALA7GFLA76VGNYEY52YGKSBAV3JC6WZDUAQMTOP4BH3AXPY4NT3 · price $0.01
+17:15:37 api up behind rpc-proxy http://localhost:8099
+17:15:37 SCENARIO 1 · RPC outage while a paid call waits in the outbox
+17:15:42    api│ 17:15:42 [x402] paid 100000 by GCUZ6I… tx 663f0cb2aa → job 919891a9 queued
+17:15:42   agent paid (x402 settles through the facilitator, not our RPC): HTTP 200 tx 663f0cb2aa86…
+17:15:42    api│ 17:15:42 [outbox] job 919891a9 pay 663f0cb2 pending_open retry #1 in 1s (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does not exist on the selected Stellar network. Call: "sla_escro)
+17:15:44    api│ 17:15:44 [rpc] retry 1 in 460ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+17:15:44    api│ 17:15:44 [rpc] retry 2 in 644ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+17:15:45    api│ 17:15:45 [rpc] retry 3 in 1573ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+17:15:46    api│ 17:15:46 [rpc] retry 4 in 3586ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+17:15:50    api│ 17:15:50 [outbox] job 919891a9 pay 663f0cb2 pending_open retry #2 in 1s (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does not exist on the selected Stellar network. Call: "sla_escro)
+17:15:52    api│ 17:15:52 [rpc] retry 1 in 236ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+17:15:52    api│ 17:15:52 [rpc] retry 2 in 64ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+17:15:52    api│ 17:15:52 [rpc] retry 3 in 1792ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+17:15:54    api│ 17:15:54 [rpc] retry 4 in 2218ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+17:15:54    api│ 17:15:54 [rpc] retry 1 in 253ms (ERR_BAD_RESPONSE)
+17:15:55    api│ 17:15:55 [rpc] retry 2 in 386ms (ERR_BAD_RESPONSE)
+17:15:55    api│ 17:15:55 [rpc] retry 3 in 1941ms (ERR_BAD_RESPONSE)
+17:15:56    api│ 17:15:56 [outbox] job 919891a9 pay 663f0cb2 pending_open retry #3 in 3s (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does not exist on the selected Stellar network. Call: "sla_escro)
+17:15:57    api│ 17:15:57 [rpc] retry 4 in 2066ms (ERR_BAD_RESPONSE)
+17:15:59   during outage → local state undefined, last error: undefined
+17:15:59   /health during outage → HTTP 503 (reported, not hidden)
+17:15:59   rpc restored
+17:16:02    api│ 17:16:02 [outbox] job 919891a9 pay 663f0cb2 escrow opened on CAMEKF… tx 6f028b1210
+17:16:07    api│ 17:16:07 [outbox] job 919891a9 pay 663f0cb2 settled (ok, refund 0%) tx aab1bddc30
+17:16:08   ✔ drained: escrow Settled on-chain; proxy stats {"mode":"up","forwarded":41,"refused":20}
+17:16:08 SCENARIO 2 · replay the exact same signed x402 payment
+17:16:13    api│ 17:16:13 [x402] paid 100000 by GCUZ6I… tx 76f6c32494 → job e64b6fff queued
+17:16:13   first use: HTTP 200 tx 76f6c32494da…
+17:16:13   replay:    HTTP 402 rejected — {"error":"invalid_exact_stellar_payload_simulation_failed"}
+17:16:18    api│ 17:16:18 [outbox] job e64b6fff pay 76f6c324 escrow opened on CAMEKF… tx cddfab6a8d
+17:16:22   ✔ one payment, one escrow; the replay created no second charge or escrow
+17:16:22 SCENARIO 3 · forged payment header
+17:16:22   HTTP 402 — {"error":"No matching payment requirements"}
+17:16:22   ✔ not served, nothing charged, no job bound to a payment
+17:16:22 SCENARIO 4 · duplicate on-chain open for an already-settled payment
+17:16:24    api│ 17:16:24 [outbox] job e64b6fff pay 76f6c324 settled (ok, refund 0%) tx 86a96cfa13
+17:16:27   open(76f6c32494da…) again → contract returned false (tx 55480c9a662b…)
+17:16:27   ✔ contract-level idempotency: no second lock of the bond
+17:16:27 SCENARIO 5 · caatinga.artifacts.json read mid-write (on a temp copy, never the real file)
+17:16:28   [artifacts] reload rejected, keeping previous snapshot (CAATINGA_ARTIFACT_INVALID: caatinga.artifacts.json is invalid.)
+17:16:30   after a half-written file → still serving CAMEKFKIEP… (unchanged: true)
+17:16:33   after the write completes → lastError none
+17:16:33   ✔ invalid artifacts never replace the last good snapshot
+17:16:33 RESULT: all fault scenarios behaved as expected

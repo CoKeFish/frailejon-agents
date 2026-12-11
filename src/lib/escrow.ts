@@ -13,6 +13,21 @@ import { config } from "./config.js";
 import { classify, withRetry, ESCROW_ERRORS, type RetryOptions } from "./retry.js";
 
 export const CONTRACT = "sla_escrow";
+
+/**
+ * The default Caatinga binding adapter builds `new binding.Client({ contractId, publicKey, rpcUrl,
+ * networkPassphrase })` with no `allowHttp`, so an http:// RPC (local quickstart, our fault proxy)
+ * is refused by the SDK. We pass the generated binding through unchanged except for that flag.
+ * Friction log #9.
+ */
+const Binding = {
+  ...SlaEscrow,
+  Client: class extends SlaEscrow.Client {
+    constructor(o: ConstructorParameters<typeof SlaEscrow.Client>[0]) {
+      super({ ...o, allowHttp: o.allowHttp ?? String(o.rpcUrl).startsWith("http://") });
+    }
+  },
+};
 export type Escrow = SlaEscrow.Escrow;
 
 export function keypairWallet(kp: Keypair, networkPassphrase: string): CaatingaWalletAdapter {
@@ -54,7 +69,7 @@ export class EscrowGateway {
         wallet: this.signer ? keypairWallet(this.signer, config.network.networkPassphrase) : undefined,
         walletTimeout: 10_000,
         readSourceAccount: this.signer?.publicKey(),
-        contracts: { [CONTRACT]: { binding: SlaEscrow } },
+        contracts: { [CONTRACT]: { binding: Binding } },
       });
       this.builtFor = key;
     }
@@ -92,7 +107,7 @@ export class EscrowGateway {
       wallet: this.signer ? keypairWallet(this.signer, config.network.networkPassphrase) : undefined,
       walletTimeout: 10_000,
       readSourceAccount: this.signer?.publicKey(),
-      contracts: { [CONTRACT]: { binding: SlaEscrow, contractId } },
+      contracts: { [CONTRACT]: { binding: Binding, contractId } },
     });
   }
 
@@ -109,7 +124,7 @@ export class EscrowGateway {
       const client = createCaatingaClient({
         network: config.network,
         artifacts: this.store.snapshot(),
-        contracts: { [CONTRACT]: { binding: SlaEscrow, contractId } },
+        contracts: { [CONTRACT]: { binding: Binding, contractId } },
       });
       try {
         const escrow = await withRetry(

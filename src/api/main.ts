@@ -149,7 +149,15 @@ app.get("/v1/receipts/:id", async (req: Request, res: Response) => {
       responseMatches: expected && onChainResponse && e?.status === Status.Settled ? expected === onChainResponse : undefined,
     });
   } catch (err) {
-    res.status(503).json({ error: (err as Error).message, retryable: true });
+    // RPC down: the on-chain half is unknown, but the local outbox still tells the caller
+    // that the payment was recorded and the escrow is queued.
+    res.status(503).json({
+      paymentTx,
+      local: job ? { state: job.state, sla: job.sla_reason, refundBps: job.refund_bps, lastError: job.last_error } : null,
+      onChain: null,
+      error: (err as Error).message,
+      retryable: true,
+    });
   }
 });
 

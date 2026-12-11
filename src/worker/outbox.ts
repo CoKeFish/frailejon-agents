@@ -23,6 +23,8 @@ export class OutboxWorker {
     private readonly outbox: Outbox,
     private readonly escrow: EscrowGateway,
     private readonly log: Log = console.log,
+    /** Reads the WASM hash live on-chain; injectable so tests never touch the network. */
+    private readonly probeWasm: (contractId: string) => Promise<string> = onChainWasmHash,
   ) {}
 
   start(intervalMs = 1_000): void {
@@ -134,7 +136,7 @@ export class OutboxWorker {
     // most likely the upgrade itself: retry soon instead of parking the job.
     if (c.kind !== "contract") {
       const cur = this.escrow.current();
-      const live = await onChainWasmHash(cur.contractId).catch(() => undefined);
+      const live = await this.probeWasm(cur.contractId).catch(() => undefined);
       if (live && live !== cur.wasmHash) {
         this.outbox.backoff(job.job_id, `UPGRADE_IN_PROGRESS: on-chain wasm ${live.slice(0, 8)} ≠ artifacts ${cur.wasmHash.slice(0, 8)}`, 3_000);
         this.log(`[outbox] ${short(job)} contract upgrade in progress (on-chain wasm ${live.slice(0, 8)} ≠ artifacts ${cur.wasmHash.slice(0, 8)}): retry in 3s`);
