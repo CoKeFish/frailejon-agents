@@ -13,8 +13,14 @@ export interface Classified {
 
 const RETRYABLE_CODES = new Set([
   "CAATINGA_XDR_SUBMIT_FAILED",
-  "CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND", // RPC lag right after account funding
+  "CAATINGA_XDR_PREPARE_FAILED", // documented code for RPC failures while preparing (docs/errors.md)
+  // Also what an unreachable RPC looks like: stellar-sdk's getAccountEntry turns ANY error into
+  // "Account not found", which Caatinga then classifies (friction log #10). Funding lag too.
+  "CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND",
   "CAATINGA_WALLET_TIMEOUT",
+  // Application codes (src/lib/escrow.ts): the outcome is unknown, reconcile before resubmitting.
+  "TX_PENDING",
+  "TX_OUTCOME_UNKNOWN",
 ]);
 const FATAL_CODES = new Set([
   "CAATINGA_CONTRACT_ID_NOT_FOUND",
@@ -24,9 +30,14 @@ const FATAL_CODES = new Set([
   "CAATINGA_WALLET_NETWORK_MISMATCH",
   "CAATINGA_MULTI_AUTH_REQUIRED",
   "CAATINGA_XDR_SIGN_FAILED",
+  "CAATINGA_SIMULATION_ENTRY_ARCHIVED", // needs a restore; the keeper's TTL pass exists to prevent it
+  "TX_FAILED",
+  // Application codes (not Caatinga's): src/lib/artifacts.ts, src/lib/escrow.ts
+  "APP_CONTRACT_NOT_DEPLOYED",
+  "APP_CONTRACT_NOT_IN_HISTORY",
 ]);
 const TRANSIENT =
-  /ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|socket hang up|fetch failed|network|timeout|timed out|TRY_AGAIN_LATER|503|502|504|429|txBadSeq|sequence/i;
+  /ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|socket hang up|fetch failed|network|timeout|timed out|TRY_AGAIN_LATER|\b(?:429|502|503|504)\b|txBadSeq|sequence/i;
 
 export function classify(err: unknown): Classified {
   const e = err as { code?: string; message?: string; cause?: unknown };

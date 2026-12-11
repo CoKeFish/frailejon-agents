@@ -6,13 +6,15 @@
 // onAfterSettle binds the settlement tx to the job (UNIQUE) → the outbox worker opens and
 // settles the escrow on-chain with the refund the SLA decided.
 import { randomUUID } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import express, { type Request, type Response } from "express";
 import { paymentMiddleware, x402ResourceServer } from "@x402/express";
-import { HTTPFacilitatorClient } from "@x402/core/server";
+import { AfterSettleAbortError, HTTPFacilitatorClient } from "@x402/core/server";
 import { ExactStellarScheme } from "@x402/stellar/exact/server";
 import { config, explorerTx } from "../lib/config.js";
 import { ArtifactStore } from "../lib/artifacts.js";
-import { EscrowGateway, onChainWasmHash, CONTRACT } from "../lib/escrow.js";
+import { EscrowGateway, onChainWasmHash, redact, CONTRACT } from "../lib/escrow.js";
 import { Outbox } from "../lib/db.js";
 import { OutboxWorker } from "../worker/outbox.js";
 import { addressOf, loadKeypair } from "../lib/keys.js";
@@ -56,28 +58,71 @@ type Transport = { responseHeaders?: Record<string, string> };
 const jobIdOf = (ctx: { transportContext?: unknown }) =>
   (ctx.transportContext as Transport | undefined)?.responseHeaders?.["x-receipt-job"];
 
+// x402 swallows errors thrown by afterSettle hooks, so a failed DB write would leave a charged
+// call with no escrow and no trace. Such writes go to an append-only journal replayed at start-up.
+const journalFile = path.join(path.dirname(config.dbPath), "settle-journal.ndjson");
+type Settled = { jobId: string; tx: string; payer: string; amount: string };
+function bindPayment(s: Settled): boolean {
+  return outbox.markPaid(s.jobId, s.tx, s.payer, s.amount);
+}
+function replayJournal() {
+  if (!fs.existsSync(journalFile)) return;
+  const lines = fs.readFileSync(journalFile, "utf8").split("\n").filter(Boolean);
+  const left = lines.filter((l) => {
+    try {
+      bindPayment(JSON.parse(l) as Settled);
+      return false;
+    } catch {
+      return true;
+    }
+  });
+  fs.writeFileSync(journalFile, left.map((l) => l + "\n").join(""));
+  log(`[x402] settle journal replayed: ${lines.length - left.length} bound, ${left.length} still pending`);
+}
+replayJournal();
+
 x402.onAfterSettle(async (ctx) => {
   if (ctx.phase !== "after-handler") return;
   const jobId = jobIdOf(ctx);
   if (!jobId) return;
-  const tx = ctx.result.transaction;
-  const bound = outbox.markPaid(jobId, tx, ctx.result.payer ?? "", String(ctx.result.amount ?? ctx.requirements.amount));
-  log(
-    bound
-      ? `[x402] paid ${ctx.requirements.amount} by ${ctx.result.payer?.slice(0, 6)}… tx ${tx.slice(0, 10)} → job ${jobId.slice(0, 8)} queued`
-      : `[x402] settlement ${tx.slice(0, 10)} already bound to a job: duplicate ignored (idempotent)`,
-  );
+  const s: Settled = { jobId, tx: ctx.result.transaction, payer: ctx.result.payer ?? "", amount: String(ctx.result.amount ?? ctx.requirements.amount) };
+  let bound: boolean;
+  try {
+    bound = bindPayment(s);
+  } catch (err) {
+    fs.mkdirSync(path.dirname(journalFile), { recursive: true });
+    fs.appendFileSync(journalFile, JSON.stringify(s) + "\n");
+    log(`[x402] could not record settlement ${s.tx} (${(err as Error).message}): journaled, replayed at start-up`);
+    return;
+  }
+  if (!bound) {
+    // The facilitator returned a settlement that already paid for another response (the same
+    // signed payment sent twice concurrently). One payment buys one response: withhold this one.
+    outbox.markUnpaid(jobId, `duplicate settlement ${s.tx}: response withheld`);
+    log(`[x402] settlement ${s.tx} already paid for another response: this duplicate is withheld (one payment, one response, one escrow)`);
+    throw new AfterSettleAbortError("duplicate_settlement", "This payment was already used for another response.");
+  }
+  log(`[x402] paid ${ctx.requirements.amount} by ${s.payer.slice(0, 6)}… tx ${s.tx} → job ${jobId.slice(0, 8)} queued`);
   void worker.tick();
 });
+
+// A failed settle is only final when the facilitator says so without a transaction. With a tx hash
+// (settlement_pending) or with no answer at all (timeout) the payment may still land: x402 docs say
+// such an outcome is non-terminal, so the job goes to settle_unknown and the worker asks the chain.
 x402.onSettleFailure(async (ctx) => {
   const jobId = jobIdOf(ctx);
-  if (jobId) outbox.markUnpaid(jobId, `settle failed: ${ctx.error.message}`);
-  log(`[x402] settlement failed (${ctx.error.message.slice(0, 80)}): nothing charged, no escrow`);
+  const tx = ctx.result?.transaction || null;
+  const reason = ctx.result?.errorReason ?? ctx.error.name;
+  if (jobId && (tx || !ctx.result)) {
+    outbox.markSettleUnknown(jobId, tx, ctx.result?.payer ?? null, String(ctx.requirements.amount), `${reason}: ${ctx.error.message}`);
+    log(`[x402] settlement outcome not final (${reason}${tx ? `, tx ${tx}` : ", no tx"}): job ${jobId.slice(0, 8)} → settle_unknown, resolved on-chain`);
+    return;
+  }
+  if (jobId) outbox.markUnpaid(jobId, `settle rejected: ${reason}`);
+  log(`[x402] settlement rejected (${reason}): agent not charged, no escrow`);
 });
-x402.onVerifiedPaymentCanceled(async (ctx) => {
-  const jobId = jobIdOf(ctx);
-  if (jobId) outbox.markUnpaid(jobId, `payment canceled: ${ctx.reason}`);
-});
+// Handler errors (4xx/5xx) never reach the outbox: the pending row is written only right before a
+// 2xx response, and x402 does not settle non-2xx responses, so there is nothing to cancel.
 
 // ---------- HTTP ----------
 const app = express();
@@ -94,6 +139,7 @@ app.get("/", (_req, res) => {
 
 let driftCache: { at: number; value: string } | undefined;
 app.get("/health", async (_req, res) => {
+  const attention = outbox.attention();
   const cur = escrow.current();
   let onChain: string | undefined;
   let version: number | undefined;
@@ -107,7 +153,7 @@ app.get("/health", async (_req, res) => {
     const s = await escrow.stats();
     stats = { bond: s.bond.toString(), locked: s.locked.toString(), available: s.available.toString(), operator: s.operator };
   } catch (err) {
-    return res.status(503).json({ ok: false, error: (err as Error).message, contract: cur, artifacts: store.info() });
+    return res.status(503).json({ ok: false, error: redact((err as Error).message), contract: cur, artifacts: store.info(), attention });
   }
   res.json({
     ok: true,
@@ -116,6 +162,9 @@ app.get("/health", async (_req, res) => {
     escrow: stats,
     artifacts: store.info(),
     outbox: outbox.counts(),
+    // Non-zero means a paid call is waiting on a human or on the chain.
+    attention,
+    degraded: attention.awaitingPayment + attention.settleUnknown + attention.blocked > 0,
   });
 });
 
@@ -155,10 +204,30 @@ app.get("/v1/receipts/:id", async (req: Request, res: Response) => {
       paymentTx,
       local: job ? { state: job.state, sla: job.sla_reason, refundBps: job.refund_bps, lastError: job.last_error } : null,
       onChain: null,
-      error: (err as Error).message,
+      error: redact((err as Error).message),
       retryable: true,
     });
   }
+});
+
+// Bond gate, before the paywall: if the provider's available bond cannot cover a full refund of
+// this call, refuse it (503, nothing charged) instead of selling a guarantee that is not funded.
+const priceUnits = BigInt(Math.round(Number(config.price.replace(/[^0-9.]/g, "")) * 10_000_000)); // USDC has 7 decimals
+let bondCache: { at: number; available: bigint } | undefined;
+app.get("/v1/fx", async (_req, res, next) => {
+  try {
+    if (!bondCache || Date.now() - bondCache.at > 5_000) {
+      bondCache = { at: Date.now(), available: (await escrow.stats()).available };
+    }
+  } catch {
+    // RPC unreachable: use the last known value; with none, let the call through (the outbox
+    // parks it as blocked if the bond really is empty).
+  }
+  if (bondCache && bondCache.available < priceUnits) {
+    res.setHeader("Retry-After", "30");
+    return res.status(503).json({ error: "provider bond exhausted: the SLA guarantee is not funded", charged: false, retryable: true });
+  }
+  next();
 });
 
 // Paid route. The handler runs after x402 verified the payment and before it settles.

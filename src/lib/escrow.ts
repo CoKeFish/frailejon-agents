@@ -6,13 +6,18 @@
 import { createCaatingaClient } from "@caatinga/client";
 import type { CaatingaWalletAdapter } from "@caatinga/client";
 import { createHash } from "node:crypto";
-import { Keypair, TransactionBuilder, rpc } from "@stellar/stellar-sdk";
+import { Address, Keypair, TransactionBuilder, rpc } from "@stellar/stellar-sdk";
 import * as SlaEscrow from "../contracts/generated/sla_escrow/index.js";
 import type { ArtifactStore } from "./artifacts.js";
 import { config } from "./config.js";
 import { classify, withRetry, ESCROW_ERRORS, type RetryOptions } from "./retry.js";
 
 export const CONTRACT = "sla_escrow";
+
+/** Soroban RPC client with a per-request timeout: a hung RPC must never hang the worker. */
+export function rpcServer(url: string = config.network.rpcUrl): rpc.Server {
+  return new rpc.Server(url, { allowHttp: url.startsWith("http://"), timeout: config.rpcTimeoutMs });
+}
 
 /**
  * The default Caatinga binding adapter builds `new binding.Client({ contractId, publicKey, rpcUrl,
@@ -24,7 +29,9 @@ const Binding = {
   ...SlaEscrow,
   Client: class extends SlaEscrow.Client {
     constructor(o: ConstructorParameters<typeof SlaEscrow.Client>[0]) {
-      super({ ...o, allowHttp: o.allowHttp ?? String(o.rpcUrl).startsWith("http://") });
+      const allowHttp = o.allowHttp ?? String(o.rpcUrl).startsWith("http://");
+      // Also inject an RPC server with a timeout (the SDK creates one without any).
+      super({ ...o, allowHttp, server: o.server ?? rpcServer(String(o.rpcUrl)) });
     }
   },
 };
@@ -98,7 +105,7 @@ export class EscrowGateway {
     if (!contractId || contractId === cur) return this.c;
     if (!this.store.contractIdsWithHistory(CONTRACT).includes(contractId)) {
       throw Object.assign(new Error(`${contractId} is not in caatinga.artifacts.json history for ${CONTRACT}`), {
-        code: "CAATINGA_CONTRACT_ID_NOT_FOUND",
+        code: "APP_CONTRACT_NOT_IN_HISTORY",
       });
     }
     return createCaatingaClient({
@@ -174,7 +181,21 @@ export class EscrowGateway {
    */
   private async invoke(method: string, contractId: string | undefined, args: Record<string, unknown>) {
     if (!this.signer) throw new Error("EscrowGateway has no signer");
-    const res = await this.clientFor(contractId).contract(CONTRACT).invoke<unknown>(method, args);
+    let res;
+    try {
+      res = await this.clientFor(contractId).contract(CONTRACT).invoke<unknown>(method, args);
+    } catch (err) {
+      // When a transaction FAILS on-chain the SDK leaves returnValue undefined and reading
+      // `.result` throws a bare TypeError (friction log #8). The outcome is unknown to us:
+      // the worker reconciles with get() before deciding anything.
+      if (err instanceof TypeError) {
+        throw Object.assign(new Error(`${method}: outcome unknown (unreadable result: ${err.message})`), {
+          code: "TX_OUTCOME_UNKNOWN",
+          cause: err,
+        });
+      }
+      throw err;
+    }
     if (res.status !== "confirmed") {
       throw Object.assign(new Error(`${method} not confirmed (status ${res.status})`), {
         code: res.status === "pending" ? "TX_PENDING" : "TX_FAILED",
@@ -200,7 +221,52 @@ function unwrapBool(result: unknown): boolean {
 
 /** sha256 of the WASM currently installed on-chain for a contract (detects artifact drift). */
 export async function onChainWasmHash(contractId: string, rpcUrl = config.network.rpcUrl): Promise<string> {
-  const server = new rpc.Server(rpcUrl, { allowHttp: rpcUrl.startsWith("http://") });
+  const server = rpcServer(rpcUrl);
   const wasm = await server.getContractWasmByContractId(contractId);
   return createHash("sha256").update(wasm).digest("hex");
+}
+
+export interface SettlementStatus {
+  status: "SUCCESS" | "FAILED" | "NOT_FOUND";
+  /** `from` of the token transfer inside the x402 settlement, when it can be read. */
+  payer?: string;
+}
+
+/** Looks an x402 settlement transaction up on-chain (used when the facilitator's answer was not final). */
+export async function settlementStatus(hash: string): Promise<SettlementStatus> {
+  const tx = await rpcServer().getTransaction(hash);
+  if (tx.status === rpc.Api.GetTransactionStatus.NOT_FOUND) return { status: "NOT_FOUND" };
+  if (tx.status === rpc.Api.GetTransactionStatus.FAILED) return { status: "FAILED" };
+  let payer: string | undefined;
+  try {
+    // XDR accessors are methods in stellar-sdk <= 16 and properties in 17; accept both.
+    const g = (o: unknown, k: string): unknown => {
+      const v = (o as Record<string, unknown> | undefined)?.[k];
+      return typeof v === "function" ? (v as () => unknown).call(o) : v;
+    };
+    const env = tx.envelopeXdr as unknown;
+    const kind = String(g(env, "type") ?? (g(g(env, "switch"), "name") as string));
+    const v1 = kind.includes("FeeBump") ? g(g(g(g(env, "feeBump"), "tx"), "innerTx"), "v1") : g(env, "v1");
+    const ops = g(g(v1, "tx"), "operations") as unknown[];
+    const call = g(g(g(ops[0], "body"), "invokeHostFunctionOp"), "hostFunction");
+    const invoke = g(call, "invokeContract");
+    if (String(g(invoke, "functionName")) === "transfer") {
+      const from = (g(invoke, "args") as unknown[])[0];
+      payer = Address.fromScVal(from as Parameters<typeof Address.fromScVal>[0]).toString();
+    }
+  } catch {
+    /* unknown shape: the caller keeps the payer it already has */
+  }
+  return { status: "SUCCESS", payer };
+}
+
+/** Strips paths and query strings from URLs in an error message (an RPC URL may embed an API key). */
+export function redact(message: string): string {
+  return message.replace(/https?:\/\/[^\s"')]+/g, (u) => {
+    try {
+      return new URL(u).origin;
+    } catch {
+      return "[url]";
+    }
+  });
 }

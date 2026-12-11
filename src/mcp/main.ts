@@ -76,7 +76,18 @@ server.registerTool(
     const { payFetch, http } = payer();
     const res = await payFetch(`${config.apiUrl}/v1/fx?base=${base}&quote=${quote}`);
     const body = await res.text();
-    if (!res.ok) return text({ ok: false, status: res.status, body: body.slice(0, 300), charged: false });
+    if (!res.ok) {
+      // Only say "not charged" when we know it: a 402 before settlement or our own charged:false.
+      // A failed settlement may still land on-chain (settlement_pending): never invite a second payment.
+      const notCharged = /"charged"\s*:\s*false/.test(body) || (res.status === 402 && !/settl/i.test(body));
+      return text({
+        ok: false,
+        status: res.status,
+        body: body.slice(0, 300),
+        charged: notCharged ? false : "unknown",
+        ...(notCharged ? {} : { advice: "Do not pay again yet: the settlement may still land. Check service_status or retry later." }),
+      });
+    }
     const settle = http.getPaymentSettleResponse((h) => res.headers.get(h));
     return text({
       ok: true,

@@ -22,7 +22,7 @@ import {
 } from "@stellar/stellar-sdk";
 import { config, explorerTx } from "../lib/config.js";
 import { ArtifactStore } from "../lib/artifacts.js";
-import { EscrowGateway, onChainWasmHash, CONTRACT } from "../lib/escrow.js";
+import { EscrowGateway, onChainWasmHash, CONTRACT, rpcServer, redact } from "../lib/escrow.js";
 import { Outbox } from "../lib/db.js";
 import { loadKeypair, addressOf } from "../lib/keys.js";
 import { hexToBytes32 } from "../lib/hash.js";
@@ -34,7 +34,7 @@ const store = new ArtifactStore(config.artifactsDir, config.network.name, log);
 await store.start();
 const escrow = new EscrowGateway(store, keeper);
 const outbox = new Outbox(config.dbPath);
-const server = new rpc.Server(config.network.rpcUrl, { allowHttp: config.network.rpcUrl.startsWith("http://") });
+const server = rpcServer(); // per-request timeout: a hung RPC cannot stall the keeper
 const horizon = new Horizon.Server("https://horizon-testnet.stellar.org");
 const watched = { operator: addressOf("operator"), keeper: keeper.publicKey() };
 
@@ -155,7 +155,7 @@ async function tick() {
         contracts[name] = { ...entry, onChainWasmHash: live, drift };
       } catch (err) {
         const c = classify(err);
-        contracts[name] = { error: `${c.code ?? c.kind}: ${c.message.slice(0, 160)}` };
+        contracts[name] = { error: `${c.code ?? c.kind}: ${redact(c.message).slice(0, 160)}` };
         log(`[keeper] ${name} pass failed (${c.kind}), will retry next tick: ${c.message.slice(0, 100)}`);
       }
     }

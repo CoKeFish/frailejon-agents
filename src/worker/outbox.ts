@@ -3,7 +3,7 @@
 // - Before re-submitting after an unknown outcome it reads the escrow on-chain (reconcile),
 //   so a submit that timed out but landed is never sent twice; the contract is idempotent too.
 // - Retryable errors back off exponentially (capped); contract errors are classified.
-import { onChainWasmHash, type EscrowGateway } from "../lib/escrow.js";
+import { onChainWasmHash, settlementStatus, type EscrowGateway, type SettlementStatus } from "../lib/escrow.js";
 import { Status } from "../contracts/generated/sla_escrow/index.js";
 import type { Job, Outbox } from "../lib/db.js";
 import { hexToBytes32 } from "../lib/hash.js";
@@ -15,6 +15,16 @@ type Log = (msg: string) => void;
 const MAX_BACKOFF_MS = 60_000;
 const backoffMs = (attempts: number) => Math.min(MAX_BACKOFF_MS, 1_000 * 2 ** attempts) * (0.5 + Math.random() / 2);
 
+/** A settlement the facilitator never confirmed is given up after this long (its tx has expired by then). */
+const SETTLE_UNKNOWN_GIVE_UP_MS = 10 * 60_000;
+
+export interface WorkerDeps {
+  /** Reads the WASM hash live on-chain; injectable so tests never touch the network. */
+  probeWasm?: (contractId: string) => Promise<string>;
+  /** Looks an x402 settlement tx up on-chain. */
+  lookupSettlement?: (hash: string) => Promise<SettlementStatus>;
+}
+
 export class OutboxWorker {
   private timer?: NodeJS.Timeout;
   private running = false;
@@ -23,9 +33,13 @@ export class OutboxWorker {
     private readonly outbox: Outbox,
     private readonly escrow: EscrowGateway,
     private readonly log: Log = console.log,
-    /** Reads the WASM hash live on-chain; injectable so tests never touch the network. */
-    private readonly probeWasm: (contractId: string) => Promise<string> = onChainWasmHash,
-  ) {}
+    deps: WorkerDeps = {},
+  ) {
+    this.probeWasm = deps.probeWasm ?? onChainWasmHash;
+    this.lookupSettlement = deps.lookupSettlement ?? settlementStatus;
+  }
+  private readonly probeWasm: (contractId: string) => Promise<string>;
+  private readonly lookupSettlement: (hash: string) => Promise<SettlementStatus>;
 
   start(intervalMs = 1_000): void {
     this.timer = setInterval(() => void this.tick(), intervalMs);
@@ -39,7 +53,7 @@ export class OutboxWorker {
     if (this.running) return;
     this.running = true;
     try {
-      for (const job of this.outbox.due(["pending_open", "opened", "blocked"], 5)) {
+      for (const job of this.outbox.due(["settle_unknown", "pending_open", "opened", "blocked"], 5)) {
         await this.process(job);
       }
     } finally {
@@ -54,9 +68,19 @@ export class OutboxWorker {
       this.outbox.db.prepare(`UPDATE jobs SET state = ? WHERE job_id = ? AND state = 'blocked'`).run(resume, job.job_id);
       job = { ...job, state: resume, attempts: Math.max(1, job.attempts) };
     }
+    if (job.state === "settle_unknown") {
+      try {
+        await this.resolveSettlement(job);
+      } catch (err) {
+        this.outbox.backoff(job.job_id, `settlement lookup failed: ${(err as Error).message}`, 15_000);
+      }
+      return;
+    }
     const state = job.state;
     try {
-      if (job.attempts > 0) {
+      // Reconcile whenever a previous submission may have landed: after a failed attempt, or
+      // after a restart that left a pending_open row whose target instance was already recorded.
+      if (job.attempts > 0 || (state === "pending_open" && job.contract_id)) {
         if (await this.reconcile(job)) return;
       }
       if (state === "pending_open") await this.open(job);
@@ -66,11 +90,43 @@ export class OutboxWorker {
     }
   }
 
+  /** settlement_pending / facilitator timeout: decide from the chain whether the agent was charged. */
+  private async resolveSettlement(job: Job): Promise<void> {
+    const age = Date.now() - job.created_at;
+    if (!job.payment_tx) {
+      // No tx hash at all (e.g. facilitator timeout before answering): we cannot look it up.
+      this.outbox.backoff(job.job_id, "settlement outcome unknown and no tx hash: needs an operator (see /health)", 5 * 60_000);
+      return;
+    }
+    const s = await this.lookupSettlement(job.payment_tx);
+    if (s.status === "SUCCESS") {
+      const payer = job.payer || s.payer;
+      if (!payer) {
+        this.outbox.backoff(job.job_id, "settlement landed but payer unknown: needs an operator", 5 * 60_000);
+        return;
+      }
+      this.outbox.transition(job.job_id, "settle_unknown", "pending_open", { payer });
+      this.log(`[outbox] ${short(job)} settlement confirmed on-chain after a non-final facilitator answer: escrow queued`);
+      return;
+    }
+    if (s.status === "FAILED" || age > SETTLE_UNKNOWN_GIVE_UP_MS) {
+      this.outbox.transition(job.job_id, "settle_unknown", "unpaid", {
+        last_error: s.status === "FAILED" ? "settlement tx failed on-chain: agent not charged" : "settlement tx never landed: agent not charged",
+      });
+      this.log(`[outbox] ${short(job)} settlement ${s.status === "FAILED" ? "failed on-chain" : "never landed"}: not charged, no escrow`);
+      return;
+    }
+    this.outbox.backoff(job.job_id, "settlement not on-chain yet", 10_000);
+  }
+
   /** Aligns the local row with the on-chain escrow. Returns true if the job is done for now. */
   private async reconcile(job: Job): Promise<boolean> {
-    const onChain = await this.escrow.get(hexToBytes32(job.payment_tx!), job.contract_id ?? undefined);
-    if (!onChain) return false;
-    const cur = { contractId: job.contract_id ?? this.escrow.current().contractId, wasmHash: this.escrow.current().wasmHash };
+    const found = job.contract_id
+      ? { contractId: job.contract_id, escrow: await this.escrow.get(hexToBytes32(job.payment_tx!), job.contract_id) }
+      : await this.escrow.findAcrossHistory(hexToBytes32(job.payment_tx!));
+    const onChain = found?.escrow;
+    if (!found || !onChain) return false;
+    const cur = { contractId: found.contractId, wasmHash: this.escrow.current().wasmHash };
     if (onChain.status === Status.Settled) {
       this.outbox.transition(job.job_id, job.state, "settled", { contract_id: cur.contractId, wasm_hash: cur.wasmHash });
       this.log(`[outbox] ${short(job)} reconciled: already settled on-chain`);
@@ -94,6 +150,12 @@ export class OutboxWorker {
     // If we could not open before the deadline (e.g. a long RPC outage), the payer still paid:
     // open with a fresh window instead of dropping the guarantee.
     const deadline = job.deadline > now + 30 ? job.deadline : now + config.sla.escrowWindowSeconds;
+    // Record the target instance BEFORE sending: if the outcome is lost (crash, timeout) and a
+    // redeploy happens meanwhile, reconcile still looks on the instance the tx was sent to.
+    const target = this.escrow.current().contractId;
+    if (job.contract_id !== target) {
+      this.outbox.db.prepare(`UPDATE jobs SET contract_id = ? WHERE job_id = ? AND state = 'pending_open'`).run(target, job.job_id);
+    }
     const r = await this.escrow.open({
       requestId: hexToBytes32(job.payment_tx!),
       payer: job.payer!,
@@ -112,7 +174,13 @@ export class OutboxWorker {
   }
 
   private async settle(job: Job): Promise<void> {
-    if (job.demo_fault === "no-settle") return; // demo: operator "crashes"; the keeper must expire it
+    if (job.demo_fault === "no-settle") {
+      // Demo: the operator "crashes" and never settles; the keeper must expire it. Park the row
+      // until after the deadline so it does not take a worker slot on every tick.
+      const wait = Math.max(5_000, (job.deadline + 30) * 1000 - Date.now());
+      this.outbox.backoff(job.job_id, "demo no-settle: left for the keeper to expire", wait);
+      return;
+    }
     const r = await this.escrow.settle({
       requestId: hexToBytes32(job.payment_tx!),
       responseHash: hexToBytes32(job.response_hash),
@@ -153,7 +221,7 @@ export class OutboxWorker {
       this.outbox.backoff(job.job_id, "InvalidDeadline, reopening with a fresh window", 0);
       return;
     }
-    if (c.kind === "retryable" || /TX_PENDING|not confirmed/.test(c.message)) {
+    if (c.kind === "retryable") {
       const delay = backoffMs(job.attempts);
       this.outbox.backoff(job.job_id, `${c.code ?? "transient"}: ${c.message}`, delay);
       this.log(`[outbox] ${short(job)} ${job.state} retry #${job.attempts + 1} in ${Math.round(delay / 1000)}s (${c.code ?? "transient"}: ${c.message.slice(0, 90)})`);

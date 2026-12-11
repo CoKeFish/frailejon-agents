@@ -1,17 +1,17 @@
 // Soroban RPC proxy with a fault switch, to prove the service survives an RPC outage.
 //   POST /            forwarded to the real RPC (or failed, depending on mode)
-//   GET  /__fault/up | /__fault/down | /__fault/slow
+//   GET  /__fault/up | /__fault/down | /__fault/slow | /__fault/hang (accepts, never answers)
 // Usage: npm run rpc-proxy   then start the API with RPC_URL=http://localhost:8099
 import http from "node:http";
 
-export type Mode = "up" | "down" | "slow";
+export type Mode = "up" | "down" | "slow" | "hang";
 
 export function startRpcProxy(port = 8099, upstream = "https://soroban-testnet.stellar.org") {
   let mode: Mode = "up";
   let forwarded = 0;
   let refused = 0;
   const server = http.createServer(async (req, res) => {
-    const m = /^\/__fault\/(up|down|slow)/.exec(req.url ?? "");
+    const m = /^\/__fault\/(up|down|slow|hang)/.exec(req.url ?? "");
     if (m) {
       mode = m[1] as Mode;
       res.end(JSON.stringify({ mode, forwarded, refused }));
@@ -24,6 +24,10 @@ export function startRpcProxy(port = 8099, upstream = "https://soroban-testnet.s
       res.statusCode = 503;
       res.end("rpc-proxy: simulated outage");
       return;
+    }
+    if (mode === "hang") {
+      refused++;
+      return; // keep the socket open and never answer: what a stuck load balancer looks like
     }
     if (mode === "slow") await new Promise((r) => setTimeout(r, 4_000));
     try {
@@ -48,5 +52,5 @@ export function startRpcProxy(port = 8099, upstream = "https://soroban-testnet.s
 
 if (import.meta.url === `file:///${process.argv[1]?.replace(/\\/g, "/")}` || process.argv[1]?.endsWith("rpc-proxy.ts")) {
   const p = startRpcProxy(Number(process.env.RPC_PROXY_PORT ?? 8099));
-  console.log(`rpc-proxy on ${p.url} → soroban testnet. Toggle: curl ${p.url}/__fault/down | /__fault/up | /__fault/slow`);
+  console.log(`rpc-proxy on ${p.url} → soroban testnet. Toggle: curl ${p.url}/__fault/down | /__fault/up | /__fault/slow | /__fault/hang`);
 }

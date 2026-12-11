@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { evaluateSla } from "../src/lib/sla.js";
 import { canonicalJson, hexToBytes32, requestHash } from "../src/lib/hash.js";
 import { classify, withRetry } from "../src/lib/retry.js";
+import { redact } from "../src/lib/escrow.js";
 
 test("SLA: refund grows with the kind of degradation", () => {
   const max = 1500;
@@ -51,4 +52,16 @@ test("retry: retries only retryable errors, with bounded attempts", async () => 
   let k = 0;
   await assert.rejects(withRetry(async () => { k++; throw new Error("timeout"); }, { sleep, attempts: 4 }));
   assert.equal(k, 4, "gives up after the attempt budget");
+});
+
+test("retry: outcome-unknown codes retry, failed tx does not, hashes do not look like HTTP codes", () => {
+  assert.equal(classify(Object.assign(new Error("x"), { code: "TX_OUTCOME_UNKNOWN" })).kind, "retryable");
+  assert.equal(classify(Object.assign(new Error("x"), { code: "TX_PENDING" })).kind, "retryable");
+  assert.equal(classify(Object.assign(new Error("settle not confirmed"), { code: "TX_FAILED" })).kind, "fatal");
+  assert.equal(classify(Object.assign(new Error("x"), { code: "CAATINGA_XDR_PREPARE_FAILED" })).kind, "retryable");
+  assert.equal(classify(new Error("bad input for tx a5034fe9c1")).kind, "fatal", "503 inside a hex hash is not an HTTP 503");
+});
+
+test("redact: RPC URLs keep only their origin (no API keys in paths or queries)", () => {
+  assert.equal(redact("RPC: https://rpc.example.com/v1/SECRETKEY?apikey=abc failed"), "RPC: https://rpc.example.com failed");
 });

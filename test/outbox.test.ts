@@ -52,3 +52,13 @@ test("keeper runs are claimed once per key", () => {
   o.releaseRun("ttl:C1:h1:100");
   assert.equal(o.claimRun("ttl:C1:h1:100", "x"), true, "a failed run is released and can be retried");
 });
+
+test("outbox: a non-final settlement keeps its tx (UNIQUE) and is not terminal", () => {
+  const o = new Outbox(":memory:");
+  newJob(o, "j1");
+  newJob(o, "j2");
+  assert.equal(o.markSettleUnknown("j1", TX, null, "1", "settlement_pending"), true);
+  assert.equal(o.markPaid("j2", TX, "GPAYER", "1"), false, "the same tx cannot bind another job");
+  assert.equal(o.due(["settle_unknown"]).length, 1);
+  assert.deepEqual(o.attention(-1_000), { awaitingPayment: 1, settleUnknown: 1, blocked: 0 });
+});

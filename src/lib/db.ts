@@ -7,7 +7,8 @@ import { DatabaseSync } from "node:sqlite";
 
 export type JobState =
   | "awaiting_payment" // response produced, x402 settlement not confirmed yet
-  | "unpaid" // x402 did not settle (handler failed or payment rejected): nothing to guarantee
+  | "unpaid" // x402 did not settle (payment rejected, or its tx failed / never landed): nothing to guarantee
+  | "settle_unknown" // the facilitator's answer was not final (pending / timeout): resolved on-chain by the worker
   | "pending_open" // paid: escrow must be opened on-chain
   | "opened" // escrow open on-chain: must be settled
   | "settled"
@@ -111,6 +112,37 @@ export class Outbox {
       if (String((err as Error).message).includes("UNIQUE")) return false;
       throw err;
     }
+  }
+
+  /**
+   * The facilitator did not confirm the settlement (settlement_pending, timeout). The payment
+   * may still land, so this is NOT terminal: the worker looks the tx up on-chain.
+   * Returns false if that tx is already bound to another job.
+   */
+  markSettleUnknown(jobId: string, paymentTx: string | null, payer: string | null, amount: string, reason: string): boolean {
+    try {
+      const r = this.db
+        .prepare(
+          `UPDATE jobs SET payment_tx = ?, payer = ?, amount = ?, state = 'settle_unknown', last_error = ?, updated_at = ?
+           WHERE job_id = ? AND state = 'awaiting_payment'`,
+        )
+        .run(paymentTx, payer, amount, reason.slice(0, 500), Date.now(), jobId);
+      return r.changes === 1;
+    } catch (err) {
+      if (String((err as Error).message).includes("UNIQUE")) return false;
+      throw err;
+    }
+  }
+
+  /** Rows that need a human: paid-but-unbound, unresolved settlements, blocked. Shown in /health. */
+  attention(olderThanMs = 120_000): { awaitingPayment: number; settleUnknown: number; blocked: number } {
+    const cutoff = Date.now() - olderThanMs;
+    const n = (sql: string, ...a: (string | number)[]) => (this.db.prepare(sql).get(...a) as { n: number }).n;
+    return {
+      awaitingPayment: n(`SELECT COUNT(*) AS n FROM jobs WHERE state = 'awaiting_payment' AND created_at < ?`, cutoff),
+      settleUnknown: n(`SELECT COUNT(*) AS n FROM jobs WHERE state = 'settle_unknown'`),
+      blocked: n(`SELECT COUNT(*) AS n FROM jobs WHERE state = 'blocked'`),
+    };
   }
 
   markUnpaid(jobId: string, reason: string): void {

@@ -105,7 +105,7 @@ export class ArtifactStore extends EventEmitter {
   contract(name: string): ContractArtifact {
     const c = this.snapshot().networks[this.network]?.contracts?.[name];
     if (!c) throw Object.assign(new Error(`Contract "${name}" not deployed on ${this.network}`), {
-      code: "CAATINGA_CONTRACT_ARTIFACT_NOT_FOUND",
+      code: "APP_CONTRACT_NOT_DEPLOYED",
     });
     return c;
   }

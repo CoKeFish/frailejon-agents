@@ -42,7 +42,7 @@ for (let n = 1; n <= calls; n++) {
       const settle = http.getPaymentSettleResponse((h) => res.headers.get(h));
       const sha = sha256Hex(text);
       console.log(
-        `${t()} #${n} USD/COP ${body.rate} sla=${body.sla.reason} refund=${body.sla.refundBps / 100}% paid tx ${settle.transaction.slice(0, 10)}…`,
+        `${t()} #${n} USD/COP ${body.rate} sla=${body.sla.reason} refund=${body.sla.refundBps / 100}% paid tx ${settle.transaction}`,
       );
       pending.push({ n, tx: settle.transaction, sha });
     }

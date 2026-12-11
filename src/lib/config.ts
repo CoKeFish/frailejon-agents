@@ -4,7 +4,8 @@
 import "dotenv/config";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadConfig, resolveNetwork, isMainnetNetwork } from "@caatinga/core";
+import { loadConfig, resolveNetwork } from "@caatinga/core";
+import { Networks } from "@stellar/stellar-sdk";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -17,7 +18,8 @@ function env(name: string, fallback: string): string {
 // the CLI can never point at different RPCs or passphrases.
 const caatingaConfig = await loadConfig({ cwd: ROOT });
 const resolved = resolveNetwork(caatingaConfig, env("NETWORK", caatingaConfig.defaultNetwork ?? "testnet"));
-if (isMainnetNetwork(resolved.name, resolved.config)) {
+// Compared by passphrase (isMainnetNetwork is exported by @caatinga/core but not in docs/public-api.md).
+if (resolved.config.networkPassphrase === Networks.PUBLIC) {
   throw new Error("This service is testnet-only; refusing to start on mainnet.");
 }
 
@@ -28,6 +30,8 @@ export const config = {
     networkPassphrase: resolved.config.networkPassphrase,
   },
   caip2: `stellar:${resolved.name}`,
+  /** Per-request timeout for every Soroban RPC call (the SDK default is no limit). */
+  rpcTimeoutMs: Number(env("RPC_TIMEOUT_MS", "15000")),
   artifactsDir: env("ARTIFACTS_DIR", ROOT),
   dbPath: env("DB_PATH", path.join(ROOT, "data", "frailejon.db")),
   apiPort: Number(env("API_PORT", "4021")),
