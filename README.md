@@ -6,7 +6,9 @@ Submission by team **Frailejón** to the *Backend, Automation & Agents* bounty o
 An AI agent pays for an API call with **x402** (USDC on Stellar testnet). Every paid call is backed by a
 Soroban **SLA escrow**: the provider keeps a bond on-chain, and if the answer was slow or stale the
 escrow refunds part of the price to the agent. Each settlement stores the hashes of the request and the
-response, so the agent can verify its receipt on-chain later. Around the contract run three services
+response. The agent can check its receipt through the API (`GET /v1/receipts/:tx`, which reads the
+escrow on-chain) or, without trusting the provider, by reading the escrow itself (MCP tools
+`sla_escrow__get` / `sla_escrow__receipt`, or `ctg read`). Around the contract run three services
 that take every contract ID from `caatinga.artifacts.json` and keep working while the contract is
 upgraded:
 
@@ -22,7 +24,7 @@ upgraded:
    │                  ▼
    │            SQLite outbox (UNIQUE payment tx) ──open/settle──▶ sla_escrow (Soroban)
    │                                                              ▲   bond, escrows, receipts
-   └── GET /v1/receipts/:tx  (verify response hash on-chain)      │
+   └── GET /v1/receipts/:tx  (reads the escrow on-chain)          │
  keeper ── TTL extend · expire · drift ───────────────────────────┤
  MCP ── tools from on-chain spec ─────────────────────────────────┘
         all three read contract IDs from caatinga.artifacts.json and hot-reload it
@@ -34,9 +36,9 @@ Why it is not just another paywall, and who else does something similar: [`docs/
 
 | Bounty rule / deliverable | Where | How to check |
 |---|---|---|
-| Deploy at least one Soroban contract with Caatinga | `caatinga.config.ts`, `contracts/sla_escrow`, `caatinga.artifacts.json` | `npm run deploy`, `npm run smoke`; `evidence/02-deploy.txt`, `evidence/03-smoke-v1.txt`, `evidence/09-smoke-v2.txt` |
+| Deploy at least one Soroban contract with Caatinga | `caatinga.config.ts`, `contracts/sla_escrow`, `caatinga.artifacts.json` | `npm run status`, `npm run smoke`; `evidence/02-deploy.txt`, `evidence/03-smoke-v1.txt`, `evidence/09-smoke-v2.txt` |
 | Resolve contract IDs from Caatinga artifacts, not hardcoded | `src/lib/artifacts.ts` (Caatinga `readArtifacts`, hot reload), `src/lib/escrow.ts` (`createCaatingaClient` from the artifacts) | `grep -rn "C[A-Z0-9]\{55\}" src scripts` finds IDs only in the generated bindings; the service imports them for types and the `Client` class but never reads their `networks` constant (friction #12) |
-| Backend keeps working after a contract upgrade | In-place `ctg upgrade` (v1→v2, same ID) and `ctg deploy --upgrade` (new ID), both while the agent kept paying | `evidence/11-*` (in-place, current code), `evidence/06-*` (redeploy); `evidence/05-*` is the first in-place run, before the upgrade-window fix |
+| Backend keeps working after a contract upgrade | In-place `ctg upgrade` (v1→v2, same ID) and `ctg deploy --upgrade` (new ID), both while the agent kept paying | `evidence/11-*` (in-place, code at `90129f0`, with the upgrade-window fix), `evidence/06-*` (redeploy, earlier code); `evidence/05-*` is the first in-place run, before the fix |
 | Demonstrate the upgrade **while the service runs** | API, keeper, MCP client and agent loop running; no restart | `evidence/11-api-during-upgrade.log`: `in-place-upgrade … (no restart, client rebuilt)`, `version() = 2`, and the one call caught in the upgrade window retried and settled 5 s later; `evidence/11-mcp-during-upgrade.log`: 12 → 13 tools (`sla_escrow__receipt` appears), `version 1 → 2`; `evidence/06-api-during-redeploy.log`: `redeploy: CCUXZJR6… → CAMEKFKI…` |
 | Error handling, retries, idempotency | `src/lib/retry.ts` (classify by `CAATINGA_*` code / contract error / transport), `src/lib/db.ts` (UNIQUE payment tx, guarded transitions), `src/worker/outbox.ts` (reconcile before resubmit, backoff, blocked state, upgrade window), contract `open`/`settle` return `false` on repeats | `npm run test`; `npm run faults` → `evidence/07-fault-injection.log` |
 | Evidence of failure handling | 9 live scenarios: RPC down, RPC hung, API killed after charging, same payment sent twice concurrently, replay, forged payment, duplicate on-chain open, bond too small, half-written artifacts; plus operator never settles → keeper expires | `evidence/07-fault-injection.log` (`npm run faults`), `evidence/11-keeper-during-upgrade.log` (`EXPIRED, payer refunded 100%`) |
@@ -97,7 +99,7 @@ SLA_ESCROW_V2=1 npx ctg smoke --network testnet --source deployer               
 
 # redeploy (new contract ID, history kept). Build first: deploy does not build (friction #14).
 SLA_ESCROW_V2=1 npm run build:contract && npx ctg deploy --upgrade --network testnet --source deployer
-npm run setup:bond -- 1       # until the new instance has a bond, the API answers 503 charged:false
+npm run setup:bond -- 1       # until the new instance has a bond, the API answers 503 charged:false (evidence/07 scenario 8)
 ```
 
 What to look for:
@@ -122,21 +124,22 @@ friction #8). The first run, before this fix, parked the job for a minute (`evid
 | Soroban RPC down | Paid call recorded in the outbox (`pending_open`); on-chain steps back off (exponential, jitter, cap 60 s); `/health` 503; drains when RPC returns | `evidence/07` scenario 1, `test/worker.test.ts` |
 | Soroban RPC hung (no answer) | Every RPC call has a timeout (15 s, 4 s in the test); `/health` still answers; the worker is not stuck | `evidence/07` scenario 2 |
 | API killed after charging | The row is durable; on restart the worker reconciles (target instance recorded before sending) and finishes | `evidence/07` scenario 3, `test/worker.test.ts` |
-| Same signed payment sent twice at once | Facilitator settles once; the duplicate settlement is caught by the UNIQUE key and its response is withheld (one payment, one response, one escrow) | `evidence/07` scenario 4, `test/outbox.test.ts` |
+| Same signed payment sent twice at once | One 200, one 402, one escrow. Depending on timing the facilitator either returns the same tx twice (the UNIQUE key catches the second and its response is withheld) or fails the second without a tx (that row is matched to the paid one by the payment's fingerprint and closed as not charged). Either way nothing is left needing attention | `evidence/07` scenario 4, `test/outbox.test.ts`, `test/worker.test.ts` |
 | Replayed / forged payment | 402, nothing served, nothing charged | `evidence/07` scenarios 5 and 6 |
 | Settlement not final (`settlement_pending`, facilitator timeout) | Not treated as unpaid: job → `settle_unknown`, the worker checks the tx on-chain; SUCCESS → escrow, FAILED / never landed → `unpaid`; the MCP tool says `charged: "unknown"` instead of inviting a second payment | `test/worker.test.ts` |
 | Submit outcome unknown (timeout, failed tx, upgrade window) | Worker reads the escrow before resubmitting | `test/worker.test.ts`, `evidence/11-api-during-upgrade.log` |
+| `settle` fails right after `open` | Handled from the row's real state (`opened`), so a fatal error parks it as `blocked` and shows in `/health` | `test/worker.test.ts` |
 | Duplicate `open` / `settle` | Contract returns `false`, no second lock or refund | `evidence/07` scenario 7, `contracts/sla_escrow/src/test.rs` |
 | Handler error (4xx/5xx) | x402 does not settle non-2xx responses; the outbox row is written only right before a 2xx | `src/api/main.ts` |
 | Bond cannot cover a refund | 503 `charged:false` with `Retry-After` **before** the paywall; if it runs out mid-flight the job is `blocked` and drains after `setup:bond` | `evidence/07` scenario 8, `evidence/06-api-during-redeploy.log` |
 | Operator never settles | Anyone can `expire` after the deadline; the keeper does it; 100 % refund | `evidence/11-keeper-during-upgrade.log`, contract test `expire_refunds_only_after_the_deadline` |
-| Settlement recorded but DB write fails | Appended to a journal replayed at start-up; `/health` reports rows needing attention | `src/api/main.ts` |
+| Settlement recorded but DB write fails | Appended to a journal replayed at start-up; `/health` reports rows needing attention | code only (`src/api/main.ts`), no automated test |
 | Artifacts half-written / invalid | Last good snapshot kept, error reported in `/health` | `evidence/07` scenario 9, `test/artifacts.test.ts` |
 
 ## Tests
 
 ```bash
-npm run test            # 10 contract tests (v1) + 27 service tests
+npm run test            # 10 contract tests (v1) + 29 service tests
 cargo test --manifest-path contracts/sla_escrow/Cargo.toml --features v2   # 11 contract tests (v2)
 npm run faults          # 9 live fault scenarios against testnet (~3 min)
 ```

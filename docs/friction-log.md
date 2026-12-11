@@ -18,21 +18,21 @@ Rust 1.95.0 with `wasm32v1-none`, Stellar CLI 28.0.0 (winget `Stellar.StellarCLI
 | 3 | 12-11 10:40 | `llms.txt` dist-tags out of date | Docs | **fixed on `main`** |
 | 4 | 12-11 11:45 | `ctg estimate deploy` cannot estimate a first deploy | Known | [#358](https://github.com/Dione-b/caatinga/issues/358) |
 | 5 | 12-11 11:46 | 👍 `deployArgs` + `postDeploy` alias resolution | Positive | — |
-| 6 | 12-11 11:30 | `defineConfig` type makes defaulted fields required | Bug (types) | new |
-| 7 | 12-11 12:05 | `buildFeatures` documented two different ways | Docs conflict | new |
-| 8 | 12-11 12:06 | In-place upgrade window + unwrapped `TypeError` from the client | Lifecycle / errors | new |
-| 9 | 12-11 12:14 | `@caatinga/client` cannot reach an `http://` RPC | Bug | new |
-| 10 | 12-11 12:15 | RPC outage reported as "source account does not exist" | Error message (root cause in stellar-sdk) | new |
-| 11 | 12-11 12:10 | `ctg doctor` advisory on a `postDeploy` alias that deploy resolves | UX | new |
-| 12 | 12-11 12:09 | Generated bindings export a contract ID constant | Design | new |
+| 6 | 12-11 11:30 | `defineConfig` type makes defaulted fields required | Bug (types) | not reported yet |
+| 7 | 12-11 12:05 | `buildFeatures` documented two different ways | Docs conflict | not reported yet |
+| 8 | 12-11 12:06 | In-place upgrade window + unwrapped `TypeError` from the client | Lifecycle / errors | not reported yet |
+| 9 | 12-11 12:14 | `@caatinga/client` cannot reach an `http://` RPC | Bug | not reported yet |
+| 10 | 12-11 12:15 | RPC outage reported as "source account does not exist" | Error message (root cause in stellar-sdk) | not reported yet |
+| 11 | 12-11 12:10 | `ctg doctor` advisory on a `postDeploy` alias that deploy resolves | UX | not reported yet |
+| 12 | 12-11 12:09 | Generated bindings export a contract ID constant | Design | not reported yet |
 | 13 | 12-11 12:10 | 👍 `history[]` + `@caatinga/client` made upgrades boring | Positive | — |
-| 14 | 12-11 12:47 | `ctg deploy --upgrade` deployed a stale WASM (deploy does not build) | Footgun | new |
+| 14 | 12-11 12:47 | `ctg deploy --upgrade` deployed a stale WASM (deploy does not build) | Footgun | not reported yet |
 | 15 | 12-11 11:40 | Backend-only project must declare `frontend.framework: "vite-react"` | DX | related #104 (closed) |
-| 16 | 12-11 11:45 | `metadata.gitCommit` does not flag a dirty tree | Audit trail | new |
-| 17 | 12-11 12:06 | Generated bindings are static across an in-place upgrade | Docs | new |
+| 16 | 12-11 11:45 | `metadata.gitCommit` does not flag a dirty tree | Audit trail | not reported yet |
+| 17 | 12-11 12:06 | Generated bindings are static across an in-place upgrade | Docs | not reported yet |
 | 18 | 12-11 11:20 | External contracts (USDC SAC) have no place in config/artifacts | Known | [#386](https://github.com/Dione-b/caatinga/issues/386) |
 | 19 | 12-11 12:00 | Instance/code TTL left to the application | Known | [#359](https://github.com/Dione-b/caatinga/issues/359) |
-| 20 | 12-11 12:30 | `isMainnetNetwork` exported but not in `docs/public-api.md` | Docs | new |
+| 20 | 12-11 12:30 | `isMainnetNetwork` exported but not in `docs/public-api.md` | Docs | not reported yet |
 | 21 | 12-11 12:46 | 👍 `ctg invoke` alias resolution and `smoke` `equals` | Positive | — |
 
 ---

@@ -71,7 +71,7 @@ Here, the MCP server reads `caatinga.artifacts.json`, fetches the **on-chain con
 contract, and registers one simulate-only tool per function (`sla_escrow__stats`, …). Because the tools
 come from the spec that is live on-chain, v2-only functions such as `sla_escrow__receipt` exist as soon as
 the v2 WASM does. When the artifacts change (in-place upgrade or redeploy) the tools are rebuilt and the
-connected client gets `tools/list_changed`, with no restart (`evidence/06-mcp-during-redeploy.log`,
+connected client gets `tools/list_changed`, with no restart (`evidence/11-mcp-during-upgrade.log`: one notification, 12 → 13 tools;
 `evidence/08-mcp-tools-rebuild.log`).
 Tools never sign: `upgrade` and the constructor are excluded and every call is a simulation. The paid
 tool (`fx_quote`) pays the API through x402 with a spending cap.
