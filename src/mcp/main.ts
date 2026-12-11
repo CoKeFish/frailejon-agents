@@ -26,7 +26,11 @@ const log = (m: string) => process.stderr.write(`[mcp] ${m}\n`); // stdout is th
 const store = new ArtifactStore(config.artifactsDir, config.network.name, log);
 await store.start();
 
-const server = new McpServer({ name: "frailejon-agents", version: "0.1.0" });
+// Coalesce the list_changed notifications fired by each register/remove during a rebuild into one.
+const server = new McpServer(
+  { name: "frailejon-agents", version: "0.1.0" },
+  { debouncedNotificationMethods: ["notifications/tools/list_changed"] },
+);
 const text = (v: unknown) => ({ content: [{ type: "text" as const, text: JSON.stringify(v, jsonSafe, 2) }] });
 function jsonSafe(_k: string, v: unknown) {
   if (typeof v === "bigint") return v.toString();

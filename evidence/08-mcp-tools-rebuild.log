@@ -1,0 +1,9 @@
+# MCP tools rebuild after an artifacts change (temp copy of caatinga.artifacts.json, wasmHash edited by the test, never the real file).
+# After the debounce fix: one tools/list_changed per change (evidence/06 shows the earlier burst of ~21).
+[mcp] contract tools rebuilt (startup): sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+[mcp] ready; contracts from C:\Users\rrtc2\AppData\Local\Temp\tmp.wx7xFveyGP\caatinga.artifacts.json
+17:21:12 [connected] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:21:12   sla_escrow__version → 2
+[mcp] contract tools rebuilt (sla_escrow in-place-upgrade → wasm 1d1d5b3f): sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:21:13 [tools/list_changed] 13 tools; contract tools: sla_escrow__get, sla_escrow__open, sla_escrow__stats, sla_escrow__expire, sla_escrow__settle, sla_escrow__receipt, sla_escrow__version, sla_escrow__deposit_bond, sla_escrow__set_operator, sla_escrow__withdraw_bond
+17:21:13   sla_escrow__version → 2
