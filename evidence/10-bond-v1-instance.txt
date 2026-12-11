@@ -1,0 +1,2 @@
+deposit_bond 1 USDC → confirmed https://stellar.expert/explorer/testnet/tx/8084a7c1c3e0fb69e416d169d4f8e6dfe99bc3725f76683b7881026b788bcd4a
+bond 1 USDC · locked 0 · available 1

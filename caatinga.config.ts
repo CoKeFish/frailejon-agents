@@ -51,7 +51,8 @@ export default defineConfig({
   ],
   smoke: {
     reads: [
-      { contract: "sla_escrow", method: "version", args: {}, expect: { matcher: "reachable" } },
+      // The deployed contract must report the version this config builds (2 with SLA_ESCROW_V2=1).
+      { contract: "sla_escrow", method: "version", args: {}, expect: { matcher: "equals", value: v2 ? 2 : 1 } },
       { contract: "sla_escrow", method: "stats", args: {}, expect: { matcher: "reachable" } },
     ],
   },

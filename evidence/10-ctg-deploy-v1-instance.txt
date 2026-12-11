@@ -1,0 +1,20 @@
+ℹ Network: testnet (flag)
+✔ Deploy complete
+ℹ [deployed] sla_escrow
+ℹ   Contract ID: CDJSB3SJDQUGFZFYPJRRASZKUK6YYCZTEDFF3RIHJL3PV7BKE6GTI4PI
+ℹ Artifacts updated: caatinga.artifacts.json
+✔ Wire complete
+ℹ   sla_escrow.set_operator
+ℹ   sla_escrow.version
+✔ Bindings generated
+ℹ   sla_escrow → ./src/contracts/generated/sla_escrow
+ℹ Next:
+ℹ   npm run dev
+ℹ Network: testnet (flag)
+✔ Upgrade complete
+ℹ Contract: sla_escrow
+ℹ Contract ID: CDJSB3SJDQUGFZFYPJRRASZKUK6YYCZTEDFF3RIHJL3PV7BKE6GTI4PI
+ℹ WASM hash: 1d1d5b3f91adc29f0aeb6a8d3d806f94e93b9075f927c8da5945c96a8c50823e
+ℹ Artifacts updated: C:\Users\rrtc2\dev\personal\web3\caatinga-bounties\frailejon-agents\caatinga.artifacts.json
+✔ Bindings generated
+ℹ   sla_escrow → ./src/contracts/generated/sla_escrow

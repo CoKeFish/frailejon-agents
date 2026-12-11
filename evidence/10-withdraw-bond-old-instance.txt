@@ -1,0 +1,7 @@
+ℹ Network: testnet (flag)
+✔ Invoke complete
+
+ℹ Contract: sla_escrow
+ℹ Method: withdraw_bond
+
+ℹ "0"
