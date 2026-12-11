@@ -151,6 +151,12 @@ try {
     await waitFor(async () => (await receipt(p4.tx!)).onChain?.status === "Settled", 90_000, "p4 settle");
     check(true, `one escrow for tx ${p4.tx}`);
   }
+  // The rejected twin must not stay "settlement unknown" (it was never charged).
+  const attentionOf = async () =>
+    ((await (await fetch(`${API}/health`)).json()) as { attention?: { settleUnknown?: number } }).attention?.settleUnknown ?? 0;
+  await waitFor(async () => (await attentionOf()) === 0, 60_000, "duplicate resolved").catch(() => {});
+  const stuck = await attentionOf();
+  check(stuck === 0, `the rejected duplicate is resolved as not charged (settle_unknown rows: ${stuck})`);
 
   // 5 ─────────────────────────────────────────────────────────────
   say("SCENARIO 5 · replay of an already-used signed payment");

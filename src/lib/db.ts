@@ -35,6 +35,8 @@ export interface Job {
   contract_id: string | null;
   wasm_hash: string | null;
   demo_fault: string | null;
+  /** sha256 of the signed x402 payment payload: identifies one payment even when no tx hash is known. */
+  payload_fp: string | null;
   created_at: number;
   updated_at: number;
 }
@@ -65,6 +67,7 @@ export class Outbox {
         open_tx TEXT, settle_tx TEXT, expire_tx TEXT,
         contract_id TEXT, wasm_hash TEXT,
         demo_fault TEXT,
+        payload_fp TEXT,
         created_at INTEGER NOT NULL,
         updated_at INTEGER NOT NULL
       );
@@ -75,6 +78,13 @@ export class Outbox {
         created_at INTEGER NOT NULL
       );
     `);
+    this.migrate();
+    this.db.exec(`CREATE INDEX IF NOT EXISTS jobs_payload_fp ON jobs(payload_fp)`);
+  }
+
+  private migrate(): void {
+    const cols = (this.db.prepare(`PRAGMA table_info(jobs)`).all() as { name: string }[]).map((c) => c.name);
+    if (!cols.includes("payload_fp")) this.db.exec(`ALTER TABLE jobs ADD COLUMN payload_fp TEXT`);
   }
 
   createPendingResponse(j: {
@@ -99,14 +109,14 @@ export class Outbox {
    * Binds the x402 settlement to the job. Returns false when that payment tx is already bound
    * to another job (duplicate/replayed payment): the UNIQUE constraint is the idempotency key.
    */
-  markPaid(jobId: string, paymentTx: string, payer: string, amount: string): boolean {
+  markPaid(jobId: string, paymentTx: string, payer: string, amount: string, payloadFp: string | null = null): boolean {
     try {
       const r = this.db
         .prepare(
-          `UPDATE jobs SET payment_tx = ?, payer = ?, amount = ?, state = 'pending_open', updated_at = ?
+          `UPDATE jobs SET payment_tx = ?, payer = ?, amount = ?, payload_fp = ?, state = 'pending_open', updated_at = ?
            WHERE job_id = ? AND state = 'awaiting_payment'`,
         )
-        .run(paymentTx, payer, amount, Date.now(), jobId);
+        .run(paymentTx, payer, amount, payloadFp, Date.now(), jobId);
       return r.changes === 1;
     } catch (err) {
       if (String((err as Error).message).includes("UNIQUE")) return false;
@@ -119,19 +129,34 @@ export class Outbox {
    * may still land, so this is NOT terminal: the worker looks the tx up on-chain.
    * Returns false if that tx is already bound to another job.
    */
-  markSettleUnknown(jobId: string, paymentTx: string | null, payer: string | null, amount: string, reason: string): boolean {
+  markSettleUnknown(
+    jobId: string,
+    paymentTx: string | null,
+    payer: string | null,
+    amount: string,
+    reason: string,
+    payloadFp: string | null = null,
+  ): boolean {
     try {
       const r = this.db
         .prepare(
-          `UPDATE jobs SET payment_tx = ?, payer = ?, amount = ?, state = 'settle_unknown', last_error = ?, updated_at = ?
+          `UPDATE jobs SET payment_tx = ?, payer = ?, amount = ?, payload_fp = ?, state = 'settle_unknown', last_error = ?, updated_at = ?
            WHERE job_id = ? AND state = 'awaiting_payment'`,
         )
-        .run(paymentTx, payer, amount, reason.slice(0, 500), Date.now(), jobId);
+        .run(paymentTx, payer, amount, payloadFp, reason.slice(0, 500), Date.now(), jobId);
       return r.changes === 1;
     } catch (err) {
       if (String((err as Error).message).includes("UNIQUE")) return false;
       throw err;
     }
+  }
+
+  /** Another job already paid by the same signed payment (so this one is a duplicate). */
+  paidSibling(payloadFp: string, jobId: string): string | undefined {
+    const r = this.db
+      .prepare(`SELECT job_id FROM jobs WHERE payload_fp = ? AND job_id <> ? AND payment_tx IS NOT NULL LIMIT 1`)
+      .get(payloadFp, jobId) as { job_id: string } | undefined;
+    return r?.job_id;
   }
 
   /** Rows that need a human: paid-but-unbound, unresolved settlements, blocked. Shown in /health. */

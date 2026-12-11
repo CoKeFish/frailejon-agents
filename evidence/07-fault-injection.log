@@ -1,95 +1,106 @@
-17:43:54    api│ 17:43:54 [api] listening on http://localhost:4031 (network testnet, rpc http://localhost:8099)
-17:43:54    api│ 17:43:54 [api] sla_escrow resolved from C:\Users\rrtc2\dev\personal\web3\caatinga-bounties\frailejon-agents\caatinga.artifacts.json: CAMEKFKIEP6WTBSYGOPIEU3LWSVALUXB72N2RURQHWOVIHLVDIKKRQ7L wasm 765cf21f7c86…
-17:43:54    api│ 17:43:54 [api] payTo GDHG4HY5Z2NEI3QAB4FDUBX4C4ONNYGVHCEQFUIOSSHHEQMJ5LGEHKRU · operator GCYSVALA7GFLA76VGNYEY52YGKSBAV3JC6WZDUAQMTOP4BH3AXPY4NT3 · price $0.01
-17:43:55 api up behind rpc-proxy http://localhost:8099 (RPC timeout 4s)
-17:43:55 SCENARIO 1 · RPC down (HTTP 503) while a paid call waits in the outbox
-17:43:55    api│ 17:43:55 [rpc] retry 1 in 65ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:43:55    api│ 17:43:55 [rpc] retry 2 in 65ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:43:55    api│ 17:43:55 [rpc] retry 3 in 1639ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:43:56    api│ 17:43:56 [rpc] retry 4 in 748ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:43:58    api│ 17:43:58 [rpc] retry 1 in 143ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:43:58    api│ 17:43:58 [rpc] retry 2 in 691ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:43:59    api│ 17:43:59 [rpc] retry 3 in 1540ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:01    api│ 17:44:01 [rpc] retry 4 in 3052ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:07    api│ 17:44:07 [x402] paid 100000 by GCUZ6I… tx 2f130ec636ccb54b50450d5bf1090f4e56037956a0692c495299b15cbf1170cb → job 93ee369d queued
-17:44:07   agent paid (x402 settles through the facilitator, not our RPC): HTTP 200 tx 2f130ec636ccb54b50450d5bf1090f4e56037956a0692c495299b15cbf1170cb
-17:44:07    api│ 17:44:07 [outbox] job 93ee369d pay 2f130ec6 pending_open retry #1 in 1s (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does not exist on the selected Stellar network. Call: "sla_escro)
-17:44:08    api│ 17:44:08 [rpc] retry 1 in 241ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:09    api│ 17:44:09 [rpc] retry 2 in 346ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:09    api│ 17:44:09 [rpc] retry 3 in 1054ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:10    api│ 17:44:10 [rpc] retry 4 in 3447ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:13    api│ 17:44:13 [outbox] job 93ee369d pay 2f130ec6 pending_open retry #2 in 1s (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does not exist on the selected Stellar network. Call: "sla_escro)
-17:44:15    api│ 17:44:15 [rpc] retry 1 in 224ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:16    api│ 17:44:16 [rpc] retry 2 in 710ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:16    api│ 17:44:16 [rpc] retry 3 in 1087ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:17    api│ 17:44:17 [rpc] retry 1 in 333ms (ERR_BAD_RESPONSE)
-17:44:17    api│ 17:44:17 [rpc] retry 4 in 1494ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:18    api│ 17:44:18 [rpc] retry 2 in 198ms (ERR_BAD_RESPONSE)
-17:44:18    api│ 17:44:18 [rpc] retry 3 in 145ms (ERR_BAD_RESPONSE)
-17:44:18    api│ 17:44:18 [rpc] retry 4 in 3970ms (ERR_BAD_RESPONSE)
-17:44:19    api│ 17:44:19 [outbox] job 93ee369d pay 2f130ec6 pending_open retry #3 in 2s (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does not exist on the selected Stellar network. Call: "sla_escro)
-17:44:21    api│ 17:44:21 [rpc] retry 1 in 207ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:22    api│ 17:44:22 [rpc] retry 2 in 358ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:22    api│ 17:44:22 [rpc] retry 3 in 602ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:22   receipt during outage → local state "pending_open", last error: CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does not exist on the sel
-17:44:22   ✔ the paid call is recorded locally while the chain is unreachable
-17:44:22   /health during outage → HTTP 503 (reported, not hidden)
-17:44:22   rpc restored
-17:44:29    api│ 17:44:29 [outbox] job 93ee369d pay 2f130ec6 escrow opened on CAMEKF… tx 9ff9728f4a
-17:44:32    api│ 17:44:32 [outbox] job 93ee369d pay 2f130ec6 settled (ok, refund 0%) tx 62c6e10bc5
-17:44:32   ✔ drained: escrow Settled on-chain; proxy {"mode":"up","forwarded":38,"refused":33}
-17:44:32 SCENARIO 2 · RPC hung (accepts connections, never answers)
-17:44:36    api│ 17:44:36 [rpc] retry 1 in 69ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:40    api│ 17:44:40 [rpc] retry 2 in 106ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:44    api│ 17:44:44 [rpc] retry 3 in 1889ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:44:50    api│ 17:44:50 [rpc] retry 4 in 2082ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:45:01    api│ 17:45:01 [rpc] retry 1 in 347ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:45:06    api│ 17:45:06 [rpc] retry 2 in 982ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:45:11    api│ 17:45:11 [rpc] retry 3 in 1184ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:45:16    api│ 17:45:16 [rpc] retry 4 in 557ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:45:27    api│ 17:45:27 [x402] paid 100000 by GCUZ6I… tx a189a2a067ad57b05818e80dd0f2d3d281344d92c31a98746d3b531cf3c23efd → job deefc1d7 queued
-17:45:27   agent paid: HTTP 200 tx a189a2a067ad57b05818e80dd0f2d3d281344d92c31a98746d3b531cf3c23efd
-17:45:31   ✔ /health still answers with the RPC hung: HTTP 503 in 4002 ms
-17:45:35    api│ 17:45:35 [outbox] job deefc1d7 pay a189a2a0 pending_open retry #1 in 1s (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does not exist on the selected Stellar network. Call: "sla_escro)
-17:45:37   rpc answering again
-17:45:41    api│ 17:45:41 [rpc] retry 1 in 175ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
-17:45:47    api│ 17:45:47 [outbox] job deefc1d7 pay a189a2a0 escrow opened on CAMEKF… tx 88c94e94a5
-17:45:52   ✔ worker was not stuck: escrow Settled after the hang
-17:45:52 SCENARIO 3 · API killed right after charging, before the escrow is settled
-17:45:53    api│ 17:45:53 [outbox] job deefc1d7 pay a189a2a0 settled (ok, refund 0%) tx 9b69bdec5e
-17:45:58    api│ 17:45:58 [x402] paid 100000 by GCUZ6I… tx 2342a4640515883d7d94dbc15a5cfc1ce72e16b7188bc6c04ba3fcdc210ef720 → job 815645af queued
-17:45:58   agent paid: HTTP 200 tx 2342a4640515883d7d94dbc15a5cfc1ce72e16b7188bc6c04ba3fcdc210ef720; API killed immediately
-17:46:01    api(restarted)│ 17:46:01 [api] listening on http://localhost:4031 (network testnet, rpc http://localhost:8099)
-17:46:01    api(restarted)│ 17:46:01 [api] sla_escrow resolved from C:\Users\rrtc2\dev\personal\web3\caatinga-bounties\frailejon-agents\caatinga.artifacts.json: CAMEKFKIEP6WTBSYGOPIEU3LWSVALUXB72N2RURQHWOVIHLVDIKKRQ7L wasm 765cf21f7c86…
-17:46:01    api(restarted)│ 17:46:01 [api] payTo GDHG4HY5Z2NEI3QAB4FDUBX4C4ONNYGVHCEQFUIOSSHHEQMJ5LGEHKRU · operator GCYSVALA7GFLA76VGNYEY52YGKSBAV3JC6WZDUAQMTOP4BH3AXPY4NT3 · price $0.01
-17:46:08    api(restarted)│ 17:46:08 [outbox] job 815645af pay 2342a464 escrow opened on CAMEKF… tx ce1150f2d8
-17:46:14    api(restarted)│ 17:46:14 [outbox] job 815645af pay 2342a464 settled (ok, refund 0%) tx f08baae6b0
-17:46:14   ✔ after restart the job finished: local "settled", on-chain Settled on CAMEKFKI…
-17:46:14 SCENARIO 4 · the same signed payment sent twice at the same time
-17:46:22    api(restarted)│ 17:46:22 [x402] paid 100000 by GCUZ6I… tx 16091fa0516a2d7c152db4ca0a097d223fd8ea11e99502defb86b79e2e06872b → job 367c0765 queued
-17:46:28    api(restarted)│ 17:46:28 [outbox] job 367c0765 pay 16091fa0 escrow opened on CAMEKF… tx 75aad86532
-17:46:32    api(restarted)│ 17:46:32 [x402] settlement outcome not final (Error, no tx): job 334e42a3 → settle_unknown, resolved on-chain
-17:46:32   responses: HTTP 200 / HTTP 402
-17:46:32   ✔ exactly one request was served and charged
-17:46:32   ✔ one escrow for tx 16091fa0516a2d7c152db4ca0a097d223fd8ea11e99502defb86b79e2e06872b
-17:46:32 SCENARIO 5 · replay of an already-used signed payment
-17:46:33   HTTP 402 — {"error":"invalid_exact_stellar_payload_simulation_failed"}
-17:46:33   ✔ replay rejected, nothing served
-17:46:33 SCENARIO 6 · forged payment header
-17:46:33   HTTP 402 — {"error":"No matching payment requirements"}
-17:46:33   ✔ not served, nothing charged, no job bound to a payment
-17:46:33 SCENARIO 7 · duplicate on-chain open for an already-settled payment
-17:46:34    api(restarted)│ 17:46:34 [outbox] job 367c0765 pay 16091fa0 settled (ok, refund 0%) tx 48bc3b4b11
-17:46:38   open(2f130ec636cc…) again → contract returned false (tx 07ebe1491be52a88554441500e039d374a77fa3fdd9eb2a39d32ba6b3410f477)
-17:46:38   ✔ contract-level idempotency: no second lock of the bond
-17:46:38 SCENARIO 8 · the provider's bond cannot cover the price (second API instance priced at $50)
-17:46:40    api($50)│ 17:46:40 [api] listening on http://localhost:4032 (network testnet, rpc http://localhost:8099)
-17:46:40    api($50)│ 17:46:40 [api] sla_escrow resolved from C:\Users\rrtc2\dev\personal\web3\caatinga-bounties\frailejon-agents\caatinga.artifacts.json: CAMEKFKIEP6WTBSYGOPIEU3LWSVALUXB72N2RURQHWOVIHLVDIKKRQ7L wasm 765cf21f7c86…
-17:46:40    api($50)│ 17:46:40 [api] payTo GDHG4HY5Z2NEI3QAB4FDUBX4C4ONNYGVHCEQFUIOSSHHEQMJ5LGEHKRU · operator GCYSVALA7GFLA76VGNYEY52YGKSBAV3JC6WZDUAQMTOP4BH3AXPY4NT3 · price $50
-17:46:41   plain GET → HTTP 503 Retry-After 30 — {"error":"provider bond exhausted: the SLA guarantee is not funded","charged":false,"retryable":true}
-17:46:41   ✔ refused before the paywall: no payment requested, nothing charged
-17:46:41 SCENARIO 9 · caatinga.artifacts.json read mid-write (on a temp copy, never the real file)
-17:46:41   [artifacts] reload rejected, keeping previous snapshot (CAATINGA_ARTIFACT_INVALID: caatinga.artifacts.json is invalid.)
-17:46:44   ✔ after a half-written file → still serving CAMEKFKIEP…
-17:46:47   ✔ after the write completes → reloaded, no error
-17:46:47 RESULT: all fault scenarios behaved as expected
+18:06:34    api│ 18:06:34 [api] listening on http://localhost:4031 (network testnet, rpc http://localhost:8099)
+18:06:34    api│ 18:06:34 [api] sla_escrow resolved from caatinga.artifacts.json: CDJSB3SJDQUGFZFYPJRRASZKUK6YYCZTEDFF3RIHJL3PV7BKE6GTI4PI wasm 765cf21f7c86…
+18:06:34    api│ 18:06:34 [api] payTo GDHG4HY5Z2NEI3QAB4FDUBX4C4ONNYGVHCEQFUIOSSHHEQMJ5LGEHKRU · operator GCYSVALA7GFLA76VGNYEY52YGKSBAV3JC6WZDUAQMTOP4BH3AXPY4NT3 · price $0.01
+18:06:34 api up behind rpc-proxy http://localhost:8099 (RPC timeout 4s)
+18:06:34 SCENARIO 1 · RPC down (HTTP 503) while a paid call waits in the outbox
+18:06:34    api│ 18:06:34 [rpc] retry 1 in 337ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:35    api│ 18:06:35 [rpc] retry 2 in 225ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:35    api│ 18:06:35 [rpc] retry 3 in 1374ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:36    api│ 18:06:36 [rpc] retry 4 in 3454ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:41    api│ 18:06:41 [rpc] retry 1 in 493ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:41    api│ 18:06:41 [rpc] retry 2 in 970ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:42    api│ 18:06:42 [rpc] retry 3 in 14ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:42    api│ 18:06:42 [rpc] retry 4 in 52ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:47    api│ 18:06:47 [x402] paid 100000 by GCUZ6I… tx 1126d966d30cafeeb41eda98d5d46852ed8de3fd147f290a3952ffe04d091629 → job ad87cd88 queued
+18:06:47   agent paid (x402 settles through the facilitator, not our RPC): HTTP 200 tx 1126d966d30cafeeb41eda98d5d46852ed8de3fd147f290a3952ffe04d091629
+18:06:47    api│ 18:06:47 [outbox] job ad87cd88 pay 1126d966 pending_open retry #1 in 1s (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does not exist on the selected Stellar network. Call: "sla_escro)
+18:06:49    api│ 18:06:49 [rpc] retry 1 in 304ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:49    api│ 18:06:49 [rpc] retry 2 in 219ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:49    api│ 18:06:49 [rpc] retry 3 in 277ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:50    api│ 18:06:50 [rpc] retry 4 in 1598ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:51    api│ 18:06:51 [outbox] job ad87cd88 pay 1126d966 pending_open retry #2 in 1s (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does not exist on the selected Stellar network. Call: "sla_escro)
+18:06:53    api│ 18:06:53 [rpc] retry 1 in 421ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:53    api│ 18:06:53 [rpc] retry 2 in 64ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:53    api│ 18:06:53 [rpc] retry 3 in 1373ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:55    api│ 18:06:55 [rpc] retry 4 in 685ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:56    api│ 18:06:56 [outbox] job ad87cd88 pay 1126d966 pending_open retry #3 in 2s (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does not exist on the selected Stellar network. Call: "sla_escro)
+18:06:57    api│ 18:06:57 [rpc] retry 1 in 209ms (ERR_BAD_RESPONSE)
+18:06:57    api│ 18:06:57 [rpc] retry 2 in 916ms (ERR_BAD_RESPONSE)
+18:06:58    api│ 18:06:58 [rpc] retry 1 in 394ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:58    api│ 18:06:58 [rpc] retry 3 in 496ms (ERR_BAD_RESPONSE)
+18:06:58    api│ 18:06:58 [rpc] retry 2 in 350ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:59    api│ 18:06:59 [rpc] retry 3 in 1647ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:06:59    api│ 18:06:59 [rpc] retry 4 in 1743ms (ERR_BAD_RESPONSE)
+18:07:00    api│ 18:07:00 [rpc] retry 4 in 3988ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:07:01   receipt during outage → local state "pending_open", last error: CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does not exist on the sel
+18:07:01   ✔ the paid call is recorded locally while the chain is unreachable
+18:07:01   /health during outage → HTTP 503 (reported, not hidden)
+18:07:01   rpc restored
+18:07:08    api│ 18:07:08 [outbox] job ad87cd88 pay 1126d966 escrow opened on CDJSB3… tx 6c88ac8a8b
+18:07:12   ✔ drained: escrow Settled on-chain; proxy {"mode":"up","forwarded":47,"refused":34}
+18:07:12 SCENARIO 2 · RPC hung (accepts connections, never answers)
+18:07:16    api│ 18:07:16 [rpc] retry 1 in 495ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:07:21    api│ 18:07:21 [rpc] retry 2 in 986ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:07:22    api│ 18:07:22 [outbox] job ad87cd88 pay 1126d966 opened retry #1 in 1s (CAATINGA_XDR_SUBMIT_FAILED: Failed to submit XDR for "sla_escrow.settle". | timeout of 4000 ms exceeded)
+18:07:25    api│ 18:07:26 [rpc] retry 3 in 1749ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:07:27    api│ 18:07:27 [rpc] retry 1 in 9ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:07:31    api│ 18:07:31 [rpc] retry 2 in 803ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:07:31    api│ 18:07:31 [rpc] retry 4 in 3159ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:07:36    api│ 18:07:36 [rpc] retry 3 in 200ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:07:40    api│ 18:07:40 [rpc] retry 4 in 2987ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:07:44    api│ 18:07:44 [rpc] retry 1 in 40ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:07:48    api│ 18:07:48 [rpc] retry 2 in 90ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:07:51    api│ 18:07:51 [outbox] job ad87cd88 pay 1126d966 opened retry #2 in 2s (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does not exist on the selected Stellar network. Call: "sla_escro)
+18:07:52    api│ 18:07:52 [rpc] retry 3 in 135ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:07:56    api│ 18:07:56 [rpc] retry 4 in 1175ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:07:57    api│ 18:07:57 [rpc] retry 1 in 168ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:08:02    api│ 18:08:02 [rpc] retry 2 in 338ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:08:06    api│ 18:08:06 [rpc] retry 3 in 1899ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:08:08    api│ 18:08:08 [x402] paid 100000 by GCUZ6I… tx 2f33c1f478526c2b62138a49a9588e1a5cfa6f61369169f144b9feab7c4d7247 → job f69d9cbc queued
+18:08:08   agent paid: HTTP 200 tx 2f33c1f478526c2b62138a49a9588e1a5cfa6f61369169f144b9feab7c4d7247
+18:08:12   ✔ /health still answers with the RPC hung: HTTP 503 in 4007 ms
+18:08:12    api│ 18:08:12 [rpc] retry 4 in 3942ms (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND)
+18:08:18   rpc answering again
+18:08:20    api│ 18:08:20 [outbox] job ad87cd88 pay 1126d966 opened retry #3 in 4s (CAATINGA_SIMULATION_ACCOUNT_NOT_FOUND: The wallet source account does not exist on the selected Stellar network. Call: "sla_escro)
+18:08:30    api│ 18:08:30 [outbox] job f69d9cbc pay 2f33c1f4 escrow opened on CDJSB3… tx 5a2d56b9a7
+18:08:32   ✔ worker was not stuck: escrow Settled after the hang
+18:08:32 SCENARIO 3 · API killed right after charging, before the escrow is settled
+18:08:33    api│ 18:08:33 [outbox] job f69d9cbc pay 2f33c1f4 settled (ok, refund 0%) tx 467c0c193f
+18:08:34    api│ 18:08:34 [outbox] job ad87cd88 pay 1126d966 reconciled: already settled on-chain
+18:08:37    api│ 18:08:37 [x402] paid 100000 by GCUZ6I… tx 1a5dd407728783a7d87c401ccb2a08fdf9d1ab883a7f111ca4b58c78ecdd2550 → job 985a5bfa queued
+18:08:37   agent paid: HTTP 200 tx 1a5dd407728783a7d87c401ccb2a08fdf9d1ab883a7f111ca4b58c78ecdd2550; API killed immediately
+18:08:41    api(restarted)│ 18:08:41 [api] listening on http://localhost:4031 (network testnet, rpc http://localhost:8099)
+18:08:41    api(restarted)│ 18:08:41 [api] sla_escrow resolved from caatinga.artifacts.json: CDJSB3SJDQUGFZFYPJRRASZKUK6YYCZTEDFF3RIHJL3PV7BKE6GTI4PI wasm 765cf21f7c86…
+18:08:41    api(restarted)│ 18:08:41 [api] payTo GDHG4HY5Z2NEI3QAB4FDUBX4C4ONNYGVHCEQFUIOSSHHEQMJ5LGEHKRU · operator GCYSVALA7GFLA76VGNYEY52YGKSBAV3JC6WZDUAQMTOP4BH3AXPY4NT3 · price $0.01
+18:08:48    api(restarted)│ 18:08:48 [outbox] job 985a5bfa pay 1a5dd407 escrow opened on CDJSB3… tx 10f875ddd5
+18:08:53    api(restarted)│ 18:08:53 [outbox] job 985a5bfa pay 1a5dd407 settled (ok, refund 0%) tx 0a2ac3b31a
+18:08:55   ✔ after restart the job finished: local "settled", on-chain Settled on CDJSB3SJ…
+18:08:55 SCENARIO 4 · the same signed payment sent twice at the same time
+18:09:02    api(restarted)│ 18:09:02 [x402] paid 100000 by GCUZ6I… tx 8165963654745990c8b5d5bf0004e3aef6a1a3636f225d42addcfc9203030c44 → job 543deb02 queued
+18:09:03    api(restarted)│ 18:09:03 [x402] settlement 8165963654745990c8b5d5bf0004e3aef6a1a3636f225d42addcfc9203030c44 already paid for another response: this duplicate is withheld (one payment, one response, one escrow)
+18:09:03   responses: HTTP 200 / HTTP 402
+18:09:03   ✔ exactly one request was served and charged
+18:09:08    api(restarted)│ 18:09:08 [outbox] job 543deb02 pay 81659636 escrow opened on CDJSB3… tx 7f8e96e75e
+18:09:12   ✔ one escrow for tx 8165963654745990c8b5d5bf0004e3aef6a1a3636f225d42addcfc9203030c44
+18:09:14    api(restarted)│ 18:09:14 [outbox] job 543deb02 pay 81659636 settled (ok, refund 0%) tx 217f0ff0a0
+18:09:14   ✔ the rejected duplicate is resolved as not charged (settle_unknown rows: 0)
+18:09:14 SCENARIO 5 · replay of an already-used signed payment
+18:09:15   HTTP 402 — {"error":"invalid_exact_stellar_payload_simulation_failed"}
+18:09:15   ✔ replay rejected, nothing served
+18:09:15 SCENARIO 6 · forged payment header
+18:09:15   HTTP 402 — {"error":"No matching payment requirements"}
+18:09:15   ✔ not served, nothing charged, no job bound to a payment
+18:09:15 SCENARIO 7 · duplicate on-chain open for an already-settled payment
+18:09:18   open(1126d966d30c…) again → contract returned false (tx ac819402d54cfd00edf7678887ee530ac10ccd5f5a24e422d4a0ff3e9c2c6b56)
+18:09:18   ✔ contract-level idempotency: no second lock of the bond
+18:09:18 SCENARIO 8 · the provider's bond cannot cover the price (second API instance priced at $50)
+18:09:20    api($50)│ 18:09:20 [api] listening on http://localhost:4032 (network testnet, rpc http://localhost:8099)
+18:09:20    api($50)│ 18:09:20 [api] sla_escrow resolved from caatinga.artifacts.json: CDJSB3SJDQUGFZFYPJRRASZKUK6YYCZTEDFF3RIHJL3PV7BKE6GTI4PI wasm 765cf21f7c86…
+18:09:20    api($50)│ 18:09:20 [api] payTo GDHG4HY5Z2NEI3QAB4FDUBX4C4ONNYGVHCEQFUIOSSHHEQMJ5LGEHKRU · operator GCYSVALA7GFLA76VGNYEY52YGKSBAV3JC6WZDUAQMTOP4BH3AXPY4NT3 · price $50
+18:09:20   plain GET → HTTP 503 Retry-After 30 — {"error":"provider bond exhausted: the SLA guarantee is not funded","charged":false,"retryable":true}
+18:09:20   ✔ refused before the paywall: no payment requested, nothing charged
+18:09:20 SCENARIO 9 · caatinga.artifacts.json read mid-write (on a temp copy, never the real file)
+18:09:21   [artifacts] reload rejected, keeping previous snapshot (CAATINGA_ARTIFACT_INVALID: caatinga.artifacts.json is invalid.)
+18:09:23   ✔ after a half-written file → still serving CDJSB3SJDQ…
+18:09:26   ✔ after the write completes → reloaded, no error
+18:09:26 RESULT: all fault scenarios behaved as expected

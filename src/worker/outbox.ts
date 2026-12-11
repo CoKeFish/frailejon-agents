@@ -77,16 +77,24 @@ export class OutboxWorker {
       return;
     }
     const state = job.state;
+    let current = job; // the row as last read: fail() must see the state the DB actually has
     try {
       // Reconcile whenever a previous submission may have landed: after a failed attempt, or
       // after a restart that left a pending_open row whose target instance was already recorded.
       if (job.attempts > 0 || (state === "pending_open" && job.contract_id)) {
         if (await this.reconcile(job)) return;
       }
-      if (state === "pending_open") await this.open(job);
-      else if (state === "opened") await this.settle(job);
+      if (state === "pending_open") {
+        await this.open(job);
+        // Settle right away, from the row as it now is in the DB (state "opened", target instance).
+        const fresh = this.outbox.byId(job.job_id);
+        if (fresh?.state === "opened" && fresh.demo_fault !== "no-settle") {
+          current = fresh;
+          await this.settle(fresh);
+        }
+      } else if (state === "opened") await this.settle(job);
     } catch (err) {
-      await this.fail(job, err);
+      await this.fail(this.outbox.byId(current.job_id) ?? current, err);
     }
   }
 
@@ -94,8 +102,17 @@ export class OutboxWorker {
   private async resolveSettlement(job: Job): Promise<void> {
     const age = Date.now() - job.created_at;
     if (!job.payment_tx) {
-      // No tx hash at all (e.g. facilitator timeout before answering): we cannot look it up.
-      this.outbox.backoff(job.job_id, "settlement outcome unknown and no tx hash: needs an operator (see /health)", 5 * 60_000);
+      // No tx hash (the facilitator failed without one). If the same signed payment already paid for
+      // another response, this was a duplicate submission: nothing was charged for this one.
+      const sibling = job.payload_fp ? this.outbox.paidSibling(job.payload_fp, job.job_id) : undefined;
+      if (sibling) {
+        this.outbox.transition(job.job_id, "settle_unknown", "unpaid", { last_error: `duplicate of job ${sibling}: same signed payment` });
+        this.log(`[outbox] job ${job.job_id.slice(0, 8)} was a duplicate submission of the payment that paid job ${sibling.slice(0, 8)}: not charged`);
+        return;
+      }
+      // Otherwise we cannot look it up on-chain; re-check for a sibling for a while, then leave it to an operator.
+      const wait = age < SETTLE_UNKNOWN_GIVE_UP_MS ? 15_000 : 5 * 60_000;
+      this.outbox.backoff(job.job_id, "settlement outcome unknown and no tx hash: needs an operator (see /health)", wait);
       return;
     }
     const s = await this.lookupSettlement(job.payment_tx);
@@ -170,7 +187,6 @@ export class OutboxWorker {
       wasm_hash: this.escrow.current().wasmHash,
     });
     this.log(`[outbox] ${short(job)} escrow ${r.applied ? "opened" : "was already open"} on ${r.contractId.slice(0, 6)}… tx ${r.transactionHash?.slice(0, 10)}`);
-    if (job.demo_fault !== "no-settle") await this.settle({ ...job, state: "opened", contract_id: r.contractId });
   }
 
   private async settle(job: Job): Promise<void> {

@@ -61,10 +61,12 @@ const jobIdOf = (ctx: { transportContext?: unknown }) =>
 // x402 swallows errors thrown by afterSettle hooks, so a failed DB write would leave a charged
 // call with no escrow and no trace. Such writes go to an append-only journal replayed at start-up.
 const journalFile = path.join(path.dirname(config.dbPath), "settle-journal.ndjson");
-type Settled = { jobId: string; tx: string; payer: string; amount: string };
+type Settled = { jobId: string; tx: string; payer: string; amount: string; fp?: string };
 function bindPayment(s: Settled): boolean {
-  return outbox.markPaid(s.jobId, s.tx, s.payer, s.amount);
+  return outbox.markPaid(s.jobId, s.tx, s.payer, s.amount, s.fp ?? null);
 }
+/** Fingerprint of the signed payment: lets us recognise the same payment when no tx hash is known. */
+const payloadFp = (ctx: { paymentPayload: unknown }) => sha256Hex(canonicalJson(ctx.paymentPayload));
 function replayJournal() {
   if (!fs.existsSync(journalFile)) return;
   const lines = fs.readFileSync(journalFile, "utf8").split("\n").filter(Boolean);
@@ -85,7 +87,13 @@ x402.onAfterSettle(async (ctx) => {
   if (ctx.phase !== "after-handler") return;
   const jobId = jobIdOf(ctx);
   if (!jobId) return;
-  const s: Settled = { jobId, tx: ctx.result.transaction, payer: ctx.result.payer ?? "", amount: String(ctx.result.amount ?? ctx.requirements.amount) };
+  const s: Settled = {
+    jobId,
+    tx: ctx.result.transaction,
+    payer: ctx.result.payer ?? "",
+    amount: String(ctx.result.amount ?? ctx.requirements.amount),
+    fp: payloadFp(ctx),
+  };
   let bound: boolean;
   try {
     bound = bindPayment(s);
@@ -114,7 +122,8 @@ x402.onSettleFailure(async (ctx) => {
   const tx = ctx.result?.transaction || null;
   const reason = ctx.result?.errorReason ?? ctx.error.name;
   if (jobId && (tx || !ctx.result)) {
-    outbox.markSettleUnknown(jobId, tx, ctx.result?.payer ?? null, String(ctx.requirements.amount), `${reason}: ${ctx.error.message}`);
+    outbox.markSettleUnknown(jobId, tx, ctx.result?.payer ?? null, String(ctx.requirements.amount), `${reason}: ${ctx.error.message}`, payloadFp(ctx));
+    void worker.tick();
     log(`[x402] settlement outcome not final (${reason}${tx ? `, tx ${tx}` : ", no tx"}): job ${jobId.slice(0, 8)} → settle_unknown, resolved on-chain`);
     return;
   }

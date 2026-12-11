@@ -188,3 +188,29 @@ test("worker: demo no-settle jobs do not starve the queue", async () => {
   for (let i = 0; i < 4; i++) await w.tick();
   assert.equal(o.byId("normal")!.state, "settled");
 });
+
+test("worker: a duplicate submission of a payment that already paid another job ends unpaid, not in attention", async () => {
+  const o = new Outbox(":memory:");
+  // job A was served and paid by the signed payment with fingerprint FP
+  o.createPendingResponse({ job_id: "jA", request_hash: "1".repeat(64), response_hash: "2".repeat(64), refund_bps: 0, sla_reason: "ok", deadline: 0 });
+  o.markPaid("jA", TX, "GPAYER", "100000", "fp1");
+  // job B: same signed payment sent concurrently; the facilitator failed without a tx hash
+  o.createPendingResponse({ job_id: "jB", request_hash: "3".repeat(64), response_hash: "4".repeat(64), refund_bps: 0, sla_reason: "ok", deadline: 0 });
+  o.markSettleUnknown("jB", null, null, "100000", "Error", "fp1");
+  o.transition("jA", "pending_open", "settled", {}); // A is done; only B is due
+  const { gw } = fake();
+  await new OutboxWorker(o, gw, quiet, { probeWasm: sameWasm, lookupSettlement: async () => { throw new Error("must not be called"); } }).tick();
+  assert.equal(o.byId("jB")!.state, "unpaid");
+  assert.equal(o.attention(-1_000).settleUnknown, 0);
+});
+
+test("worker: if the settle right after open fails, the failure is handled from the row's real state (opened)", async () => {
+  const o = new Outbox(":memory:");
+  paidJob(o);
+  const { gw } = fake({ settle: async () => { throw Object.assign(new Error("Error(Contract, #5)"), {}); } });
+  await new OutboxWorker(o, gw, quiet, { probeWasm: sameWasm }).tick();
+  const j = o.byId("j1")!;
+  assert.equal(j.open_tx, "otx", "escrow was opened");
+  assert.equal(j.state, "blocked", "the fatal settle error is recorded, not lost on a pending_open → blocked no-op");
+  assert.equal(o.attention(-1_000).blocked, 1);
+});
