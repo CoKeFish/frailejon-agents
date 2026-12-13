@@ -8,6 +8,9 @@ import { ExactStellarScheme } from "@x402/stellar/exact/client";
 import { config, explorerTx } from "../src/lib/config.js";
 import { loadKeypair } from "../src/lib/keys.js";
 import { sha256Hex } from "../src/lib/hash.js";
+import { ArtifactStore } from "../src/lib/artifacts.js";
+import { EscrowGateway } from "../src/lib/escrow.js";
+import { verifyReceipt } from "../src/lib/verify.js";
 
 const calls = Number(process.argv[2] ?? "10");
 const intervalMs = Number(process.argv[3] ?? "5000");
@@ -27,6 +30,11 @@ const t = () => new Date().toISOString().slice(11, 19);
 
 console.log(`${t()} agent ${agent.publicKey()} · cap ${CAP} · ${calls} calls every ${intervalMs}ms`);
 const pending: { n: number; tx: string; sha: string }[] = [];
+// Receipts are checked on-chain by the agent itself (contract IDs from the Caatinga artifacts),
+// never through the provider's API.
+const artifacts = new ArtifactStore(config.artifactsDir, config.network.name, () => {});
+await artifacts.start(); // hot reload: follows upgrades and redeploys like the services do
+const chain = new EscrowGateway(artifacts);
 
 for (let n = 1; n <= calls; n++) {
   const fault = faults[(n - 1) % faults.length];
@@ -52,10 +60,10 @@ for (let n = 1; n <= calls; n++) {
   // Verify older receipts as they settle on-chain.
   for (const p of [...pending]) {
     try {
-      const r = await (await fetch(`${config.apiUrl}/v1/receipts/${p.tx}?response_sha256=${p.sha}`)).json();
-      if (r.onChain?.status === "Settled" || r.onChain?.status === "Expired") {
+      const r = await verifyReceipt(chain, p.tx, p.sha, agent.publicKey());
+      if (r.escrow?.status === "Settled" || r.escrow?.status === "Expired") {
         console.log(
-          `${t()}    ↳ receipt #${p.n} ${r.onChain.status} on ${r.onChain.contractId.slice(0, 8)}… refund ${r.onChain.refundBps / 100}% responseMatches=${r.responseMatches}`,
+          `${t()}    ↳ receipt #${p.n} verified on-chain by the agent (not the provider): ${r.escrow.status} on ${r.escrow.contractId.slice(0, 8)}… refund ${r.escrow.refundBps / 100}% payment=${r.payment} payerMatches=${r.payerMatches} responseMatches=${r.responseMatches} → ${r.ok ? "OK" : "MISMATCH"}`,
         );
         pending.splice(pending.indexOf(p), 1);
       }
@@ -65,4 +73,5 @@ for (let n = 1; n <= calls; n++) {
   }
   if (n < calls) await sleep(intervalMs);
 }
-console.log(`${t()} done; ${pending.length} receipts still settling (check GET /v1/receipts/:tx). Last payment: ${pending.at(-1) ? explorerTx(pending.at(-1)!.tx) : "-"}`);
+artifacts.stop();
+console.log(`${t()} done; ${pending.length} receipts still settling (check later: npm run verify -- <tx> <sha256>). Last payment: ${pending.at(-1) ? explorerTx(pending.at(-1)!.tx) : "-"}`);

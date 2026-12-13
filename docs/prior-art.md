@@ -6,6 +6,18 @@ This project combines three pieces: an **x402 API whose calls are backed by an o
 lists them, with links, so the claims below can be checked. Research done on 2026-12-11; entries marked
 *unverified* were seen only through a listing or a search summary.
 
+## Stellar MPP (Machine Payments Protocol)
+
+Stellar's own agent-payment stack ([`@stellar/mpp`](https://github.com/stellar/stellar-mpp-sdk), docs under
+*Agentic payments → MPP*): **charge** (one SEP-41 transfer per request) and **session** (a one-way payment
+channel contract, [`stellar-experimental/one-way-channel`](https://github.com/stellar-experimental/one-way-channel),
+with off-chain cumulative commitments, a channel watcher and crash-safe close helpers). It solves *paying*
+many times cheaply, and does it well: we do not compete with it. What it does not give the agent is a
+**per-call, on-chain record of what was delivered**: an MPP receipt is a header issued by the server.
+Here every paid call leaves the request and response hashes in a contract the agent can read and check
+by itself (`npm run verify`), across contract upgrades and redeploys. The escrow/receipt layer sits after
+the payment, so it could sit behind MPP as it sits behind x402 (not implemented).
+
 ## 1. Refunds and SLAs for paid API calls
 
 | Project | Network | What it does | Difference |

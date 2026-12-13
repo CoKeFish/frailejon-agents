@@ -26,7 +26,8 @@
     "setup:bond": "tsx scripts/deposit-bond.ts",
     "rpc-proxy": "tsx scripts/rpc-proxy.ts",
     "faults": "tsx scripts/fault-injection.ts",
-    "mcp:watch": "tsx scripts/mcp-watch.ts"
+    "mcp:watch": "tsx scripts/mcp-watch.ts",
+    "verify": "tsx scripts/verify-receipt.ts"
   },
   "dependencies": {
     "@caatinga/cli": "3.14.2",

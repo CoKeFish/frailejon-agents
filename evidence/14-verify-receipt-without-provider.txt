@@ -1,0 +1,39 @@
+# npm run verify -- 44a27bcf0672d151efa3cc91c99843423fae45e5ab203386b6a2439204c5e179 <sha256 of the response the agent received>   (provider API not running)
+{
+  "paymentTx": "44a27bcf0672d151efa3cc91c99843423fae45e5ab203386b6a2439204c5e179",
+  "payment": "SUCCESS",
+  "paidBy": "GCUZ6IR7OIDQK2F4KIO334PS5UWVKV24N44A2ZURT5POWWUHAKYNYAX5",
+  "ok": true,
+  "escrow": {
+    "contractId": "CCUXZJR6KUWIE6CFYAIE4CUE74BXX7RERSHQCDAILL7C5MMJV6ATF7PM",
+    "status": "Settled",
+    "payer": "GCUZ6IR7OIDQK2F4KIO334PS5UWVKV24N44A2ZURT5POWWUHAKYNYAX5",
+    "refundBps": 0,
+    "responseHash": "326ffc41411bf3bf42cdb1622b8afe0f4db25c64c1a365c7992e5b0c12088875"
+  },
+  "payerMatches": true,
+  "responseMatches": true,
+  "explorer": "https://stellar.expert/explorer/testnet/tx/44a27bcf0672d151efa3cc91c99843423fae45e5ab203386b6a2439204c5e179",
+  "checkedWithoutProvider": true
+}
+exit 0
+
+# same payment, tampered response (one hex digit changed): must fail
+{
+  "paymentTx": "44a27bcf0672d151efa3cc91c99843423fae45e5ab203386b6a2439204c5e179",
+  "payment": "SUCCESS",
+  "paidBy": "GCUZ6IR7OIDQK2F4KIO334PS5UWVKV24N44A2ZURT5POWWUHAKYNYAX5",
+  "ok": false,
+  "escrow": {
+    "contractId": "CCUXZJR6KUWIE6CFYAIE4CUE74BXX7RERSHQCDAILL7C5MMJV6ATF7PM",
+    "status": "Settled",
+    "payer": "GCUZ6IR7OIDQK2F4KIO334PS5UWVKV24N44A2ZURT5POWWUHAKYNYAX5",
+    "refundBps": 0,
+    "responseHash": "326ffc41411bf3bf42cdb1622b8afe0f4db25c64c1a365c7992e5b0c12088875"
+  },
+  "payerMatches": true,
+  "responseMatches": false,
+  "explorer": "https://stellar.expert/explorer/testnet/tx/44a27bcf0672d151efa3cc91c99843423fae45e5ab203386b6a2439204c5e179",
+  "checkedWithoutProvider": true
+}
+exit 1

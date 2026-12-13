@@ -6,9 +6,11 @@ Submission by team **Frailejón** to the *Backend, Automation & Agents* bounty o
 An AI agent pays for an API call with **x402** (USDC on Stellar testnet). Every paid call is backed by a
 Soroban **SLA escrow**: the provider keeps a bond on-chain, and if the answer was slow or stale the
 escrow refunds part of the price to the agent. Each settlement stores the hashes of the request and the
-response. The agent can check its receipt through the API (`GET /v1/receipts/:tx`, which reads the
-escrow on-chain) or, without trusting the provider, by reading the escrow itself (MCP tools
-`sla_escrow__get` / `sla_escrow__receipt`, or `ctg read`). Around the contract run three services
+response. **The agent verifies every receipt itself, without asking the provider:** it resolves the escrow
+contract (current instance and every superseded one) from `caatinga.artifacts.json`, reads the escrow
+on-chain, checks that the x402 settlement transaction succeeded and was paid by it, and compares the
+on-chain response hash with the sha256 of the body it received (`npm run verify -- <tx> <file|sha256>`,
+`evidence/14-verify-receipt-without-provider.txt`). A tampered response fails. Around the contract run three services
 that take every contract ID from `caatinga.artifacts.json` and keep working while the contract is
 upgraded:
 
@@ -47,6 +49,7 @@ Why it is not just another paywall, and who else does something similar: [`docs/
 | Contract deployment config and artifacts | `caatinga.config.ts`, `caatinga.artifacts.json` (with `history[]` of both upgrades) | `npm run status` |
 | Public GitHub repo | this repository | — |
 | Demo video ≤ 3 min | link added at submission | — |
+| Receipts verifiable without the provider | `src/lib/verify.ts`, `scripts/verify-receipt.ts`, `scripts/agent-loop.ts` (the agent checks every receipt on-chain) | `evidence/14-verify-receipt-without-provider.txt`: a payment two instances back verified with the API down; a one-digit change in the response is rejected |
 | Caatinga friction log | [`docs/friction-log.md`](docs/friction-log.md) (21 entries; 4 linked to open upstream issues, the rest checked against Caatinga's source) | — |
 
 Every file in `evidence/` is indexed in [`evidence/README.md`](evidence/README.md).
