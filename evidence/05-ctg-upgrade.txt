@@ -20,7 +20,7 @@ For more information, try '--help'.
 ℹ Contract: sla_escrow
 ℹ Contract ID: CCUXZJR6KUWIE6CFYAIE4CUE74BXX7RERSHQCDAILL7C5MMJV6ATF7PM
 ℹ WASM hash: 765cf21f7c864ac6361331c2dbd101dc21c283942603751b2f707924dba5d081
-ℹ Artifacts updated: C:\Users\rrtc2\dev\personal\web3\caatinga-bounties\frailejon-agents\caatinga.artifacts.json
+ℹ Artifacts updated: <repo>\caatinga.artifacts.json
 Warning: @stellar/stellar-sdk 17.5.0 is newer than the last-tested 16.0.1; binding output may differ.
   Pin @stellar/stellar-sdk to the last-tested version in package.json, or update Caatinga fixtures after validating generate output.
 

@@ -1,4 +1,4 @@
 (Use `node --trace-warnings ...` to show where the warning was created)
 16:59:02 [keeper] status on http://localhost:4022/status · keeper GDJCXBATXSX66K2GZ62P7UTPH3RBW4HFBCVYZ7WVDYD2GBW7XV3HXRCV · every 15s
 16:59:07 [keeper] sla_escrow: extended instance (518254 ledgers left) + code (518254 ledgers left) to 700000 ledgers https://stellar.expert/explorer/testnet/tx/7dbaed5e7c0cafabf193be4d4b3281da686a9c9780d6b53f3bd124b1f6d4fdca
-16:59:08 [keeper] watching sla_escrow from C:\Users\rrtc2\dev\personal\web3\caatinga-bounties\frailejon-agents\caatinga.artifacts.json (sla_escrow escrow expiry enabled)
+16:59:08 [keeper] watching sla_escrow from <repo>\caatinga.artifacts.json (sla_escrow escrow expiry enabled)

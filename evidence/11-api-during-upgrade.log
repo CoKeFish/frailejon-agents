@@ -1,5 +1,5 @@
 17:48:57 [api] listening on http://localhost:4021 (network testnet, rpc https://soroban-testnet.stellar.org)
-17:48:57 [api] sla_escrow resolved from C:\Users\rrtc2\dev\personal\web3\caatinga-bounties\frailejon-agents\caatinga.artifacts.json: CDJSB3SJDQUGFZFYPJRRASZKUK6YYCZTEDFF3RIHJL3PV7BKE6GTI4PI wasm 1d1d5b3f91ad…
+17:48:57 [api] sla_escrow resolved from <repo>\caatinga.artifacts.json: CDJSB3SJDQUGFZFYPJRRASZKUK6YYCZTEDFF3RIHJL3PV7BKE6GTI4PI wasm 1d1d5b3f91ad…
 17:48:57 [api] payTo GDHG4HY5Z2NEI3QAB4FDUBX4C4ONNYGVHCEQFUIOSSHHEQMJ5LGEHKRU · operator GCYSVALA7GFLA76VGNYEY52YGKSBAV3JC6WZDUAQMTOP4BH3AXPY4NT3 · price $0.01
 17:49:17 [x402] paid 100000 by GCUZ6I… tx a5e61015624b1a08321dc0e9e7f5e55a225fa3ddd3955b4baa98c11bd81eaf29 → job 21221934 queued
 17:49:23 [outbox] job 21221934 pay a5e61015 escrow opened on CDJSB3… tx ceddb89d8e

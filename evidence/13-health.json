@@ -16,7 +16,7 @@
     "operator": "GCYSVALA7GFLA76VGNYEY52YGKSBAV3JC6WZDUAQMTOP4BH3AXPY4NT3"
   },
   "artifacts": {
-    "file": "C:\\Users\\rrtc2\\dev\\personal\\web3\\caatinga-bounties\\frailejon-agents\\caatinga.artifacts.json",
+    "file": "<repo>\\caatinga.artifacts.json",
     "loadedAt": "2026-12-11T17:58:36.635Z"
   },
   "outbox": {

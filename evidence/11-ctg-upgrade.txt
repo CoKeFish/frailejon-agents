@@ -4,7 +4,7 @@
 ℹ Contract: sla_escrow
 ℹ Contract ID: CDJSB3SJDQUGFZFYPJRRASZKUK6YYCZTEDFF3RIHJL3PV7BKE6GTI4PI
 ℹ WASM hash: 765cf21f7c864ac6361331c2dbd101dc21c283942603751b2f707924dba5d081
-ℹ Artifacts updated: C:\Users\rrtc2\dev\personal\web3\caatinga-bounties\frailejon-agents\caatinga.artifacts.json
+ℹ Artifacts updated: <repo>\caatinga.artifacts.json
 ✔ Bindings generated
 ℹ   sla_escrow → ./src/contracts/generated/sla_escrow
 === ctg upgrade end 17:49:44 UTC

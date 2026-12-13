@@ -1,7 +1,7 @@
 # Evidence index
 
 Raw outputs from runs against Stellar **testnet** on 2026-12-11 (log times are UTC). Nothing here was
-edited after capture. Every `tx` hash opens on `https://stellar.expert/explorer/testnet/tx/<hash>`.
+edited after capture, except that the local checkout path was replaced with `<repo>` (and a temp dir with `<tmp>`) before publishing. Every `tx` hash opens on `https://stellar.expert/explorer/testnet/tx/<hash>`.
 
 Contract instances, in order (all in `caatinga.artifacts.json` → `history[]`):
 

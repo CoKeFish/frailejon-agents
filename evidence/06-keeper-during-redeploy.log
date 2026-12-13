@@ -1,6 +1,6 @@
 17:08:58 [keeper] status on http://localhost:4022/status · keeper GDJCXBATXSX66K2GZ62P7UTPH3RBW4HFBCVYZ7WVDYD2GBW7XV3HXRCV · every 10s
 17:09:02 [keeper] escrow 9b800a60 was not settled by its deadline → EXPIRED, payer refunded 100% https://stellar.expert/explorer/testnet/tx/a7f5cf5e6b1fd11530b675bd16c01afd23080568d1418cf81e868004cdb33c2b
-17:09:03 [keeper] watching sla_escrow from C:\Users\rrtc2\dev\personal\web3\caatinga-bounties\frailejon-agents\caatinga.artifacts.json (sla_escrow escrow expiry enabled)
+17:09:03 [keeper] watching sla_escrow from <repo>\caatinga.artifacts.json (sla_escrow escrow expiry enabled)
 17:09:38 [keeper] artifacts redeploy for sla_escrow: now watching wasm 765cf21f7c86… on CAMEKFKI…
 17:09:44 [keeper] ALERT escrow bond available 0 USDC is low: run npm run setup:bond
 17:09:54 [keeper] ALERT escrow bond available 0 USDC is low: run npm run setup:bond
