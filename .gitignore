@@ -16,3 +16,4 @@ contracts/*/target/
 *.db-*
 data/
 !evidence/*.log
+site/media/
