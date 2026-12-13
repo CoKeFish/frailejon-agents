@@ -1,5 +1,6 @@
 # Project page on the VPS, behind the Traefik proxy Coolify already runs (it also gets the certificate).
 #   cd /opt/frailejon-agents && git pull && docker compose -f site/compose.yml up -d --build
+name: frailejon-site
 services:
   site:
     build: .
