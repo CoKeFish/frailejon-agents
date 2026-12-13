@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frailejón Agents — receipts an agent can check itself</title>
+<meta name="description" content="An AI agent pays per call with x402. Every call leaves an escrow and a receipt on a Soroban contract deployed and upgraded with Caatinga. The agent verifies it from the chain alone.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..800;1,9..144,300..600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0d1712; --moss-900:#13201a; --moss-700:#22382b; --moss-500:#4f6e47; --sage:#b9c6ad; --silver:#dfe4d6;
+  --paper:#f1ebdc; --ink:#1d221c; --flower:#e9c04a; --rust:#b5563a; --fog:rgba(223,228,214,.06);
+  --serif:"Fraunces",Georgia,serif; --mono:"IBM Plex Mono",ui-monospace,monospace; --sans:"IBM Plex Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--night);color:var(--silver);font-family:var(--sans);font-size:17px;line-height:1.6;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1200px 500px at 80% -10%,rgba(233,192,74,.10),transparent 60%),
+    radial-gradient(900px 600px at -10% 30%,rgba(79,110,71,.28),transparent 65%),
+    radial-gradient(1000px 700px at 60% 110%,rgba(185,198,173,.10),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+main,header,footer{position:relative;z-index:1}
+a{color:var(--flower);text-decoration:none;border-bottom:1px solid rgba(233,192,74,.35)}
+a:hover{border-bottom-color:var(--flower)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+code,.mono{font-family:var(--mono);font-size:.86em}
+
+/* nav */
+nav{display:flex;align-items:center;justify-content:space-between;padding:26px 0}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:22px;color:var(--silver);border:0}
+.brand svg{width:34px;height:34px}
+.nav-links{display:flex;gap:26px;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.nav-links a{color:var(--sage);border:0}
+.nav-links a:hover{color:var(--flower)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:64px;align-items:center;padding:56px 0 96px}
+.eyebrow{font-family:var(--mono);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--flower);display:flex;gap:10px;align-items:center}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--flower)}
+h1{font-family:var(--serif);font-weight:350;font-size:clamp(44px,6vw,78px);line-height:1.02;letter-spacing:-.02em;margin:22px 0 26px;color:#eef1e8}
+h1 em{font-style:italic;color:var(--flower);font-weight:300}
+.lede{font-size:19px;color:var(--sage);max-width:34em}
+.cta{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+.btn{font-family:var(--mono);font-size:14px;padding:13px 20px;border-radius:999px;border:1px solid var(--sage);color:var(--silver)}
+.btn.primary{background:var(--flower);color:var(--ink);border-color:var(--flower);font-weight:500}
+.btn:hover{transform:translateY(-1px)}
+.meta{margin-top:30px;font-family:var(--mono);font-size:12.5px;color:#a7b7a0;display:flex;gap:22px;flex-wrap:wrap}
+
+/* receipt */
+.receipt-stage{position:relative}
+.receipt{position:relative;background:var(--paper);color:var(--ink);padding:34px 30px 30px;transform:rotate(1.6deg);
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.6),0 2px 0 rgba(0,0,0,.05);
+  -webkit-mask:radial-gradient(circle 7px at 50% 0,transparent 98%,#000) 0 0/22px 51% repeat-x,radial-gradient(circle 7px at 50% 100%,transparent 98%,#000) 0 100%/22px 51% repeat-x;
+          mask:radial-gradient(circle 7px at 50% 0,transparent 98%,#000) 0 0/22px 51% repeat-x,radial-gradient(circle 7px at 50% 100%,transparent 98%,#000) 0 100%/22px 51% repeat-x;}
+.receipt h3{font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:-.01em}
+.receipt .sub{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#55534a;margin-top:2px}
+.rule{border-top:1.5px dashed #b9b29c;margin:16px 0}
+.row{display:grid;grid-template-columns:118px 1fr;gap:10px;font-family:var(--mono);font-size:12.5px;padding:4px 0}
+.row .k{color:#5a574b;text-transform:uppercase;letter-spacing:.06em;font-size:11px;padding-top:1px}
+.row .v{word-break:break-all;color:#22261f}
+.row .v a{color:#22261f;border-bottom-color:#b9b29c}
+.ok{color:#3d6a32;font-weight:500}
+.stamp{position:absolute;right:18px;bottom:66px;transform:rotate(-14deg);border:2.5px solid var(--rust);color:var(--rust);
+  font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:8px 12px;border-radius:6px;opacity:.85;text-align:center;line-height:1.3}
+.receipt-note{margin-top:30px;font-size:13.5px;color:#a7b7a0;font-family:var(--mono);transform:rotate(1.6deg)}
+.tamper{background:rgba(181,86,58,.12);border-left:3px solid var(--rust);padding:8px 12px;margin-top:10px;font-family:var(--mono);font-size:12px;color:#5a2a1c}
+
+/* sections */
+section{padding:96px 0;border-top:1px solid rgba(185,198,173,.12)}
+.sec-head{display:grid;grid-template-columns:300px 1fr;gap:56px;margin-bottom:48px}
+.sec-num{font-family:var(--mono);font-size:13px;color:var(--flower);letter-spacing:.1em}
+h2{font-family:var(--serif);font-weight:380;font-size:clamp(32px,3.6vw,48px);line-height:1.08;letter-spacing:-.015em;color:#eef1e8;margin-top:10px}
+h2 em{font-style:italic;color:var(--flower)}
+.sec-head p{color:var(--sage);font-size:18px;max-width:38em;align-self:end}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:rgba(185,198,173,.12);border:1px solid rgba(185,198,173,.12)}
+.step{background:var(--night);padding:28px 24px 30px;position:relative}
+.step .n{font-family:var(--serif);font-style:italic;font-size:44px;color:var(--moss-500);line-height:1}
+.step h4{font-family:var(--serif);font-weight:500;font-size:21px;margin:14px 0 8px;color:#eef1e8}
+.step p{font-size:15px;color:var(--sage)}
+.step .tag{display:inline-block;margin-top:14px;font-family:var(--mono);font-size:11.5px;color:var(--flower);border:1px solid rgba(233,192,74,.35);padding:3px 8px;border-radius:999px}
+
+/* log */
+.log{background:#09110d;border:1px solid rgba(185,198,173,.14);border-radius:14px;overflow:hidden}
+.log-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(185,198,173,.12);font-family:var(--mono);font-size:12px;color:#9fb098}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#24362b;display:block}
+.log ol{list-style:none;padding:14px 0}
+.log li{display:grid;grid-template-columns:86px 92px 1fr;gap:14px;padding:6px 18px;font-family:var(--mono);font-size:13px;color:#a9b8a1}
+.log li .t{color:#86997f}.log li .s{color:#7f9c74}
+.log li.hl{background:linear-gradient(90deg,rgba(233,192,74,.16),transparent 80%);color:#f3e6bb}
+.log li.hl .s{color:var(--flower)}
+.log li.warn{background:linear-gradient(90deg,rgba(181,86,58,.16),transparent 80%)}
+.log li.warn .s{color:#e08a6b}
+.log li.good .s{color:#93c47d}
+.log-foot{padding:12px 18px;border-top:1px solid rgba(185,198,173,.12);font-size:13px;color:#9fb098;font-family:var(--mono)}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.chip{font-family:var(--mono);font-size:12.5px;padding:9px 14px;border:1px solid rgba(185,198,173,.22);border-radius:10px;color:var(--sage)}
+.chip b{color:#eef1e8;font-weight:500}
+.chip.now{border-color:var(--flower);color:var(--flower)}
+
+/* faults */
+.faults{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.fault{border:1px solid rgba(185,198,173,.16);border-radius:14px;padding:22px 22px 20px;background:linear-gradient(180deg,rgba(34,56,43,.35),rgba(13,23,18,.2))}
+.fault .h{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:11.5px;color:#9fb098;letter-spacing:.08em;text-transform:uppercase}
+.fault .h .pass{color:#93c47d}
+.fault h5{font-family:var(--serif);font-weight:500;font-size:19px;color:#eef1e8;margin:10px 0 6px;line-height:1.25}
+.fault p{font-size:14.5px;color:var(--sage)}
+
+/* compare */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:16px 18px;border-bottom:1px solid rgba(185,198,173,.12);vertical-align:top}
+th{font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#a7b7a0}
+td:first-child{color:#eef1e8;font-family:var(--serif);font-size:17px;width:28%}
+td{color:var(--sage)}
+td.us{color:#eef1e8}
+.yes{color:#93c47d}.no{color:#9fb098}
+.honest{margin-top:36px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{border:1px solid rgba(185,198,173,.16);border-radius:14px;padding:24px}
+.card h5{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--flower);margin-bottom:10px}
+.card p,.card li{font-size:15px;color:var(--sage)}
+.card ul{padding-left:18px}
+
+/* caatinga */
+.caat{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+pre{background:#09110d;border:1px solid rgba(185,198,173,.14);border-radius:14px;padding:22px;font-family:var(--mono);font-size:13px;color:#c5d2bc;overflow-x:auto;line-height:1.7}
+pre .c{color:#86997f}pre .y{color:var(--flower)}
+.list{list-style:none}
+.list li{padding:14px 0;border-bottom:1px solid rgba(185,198,173,.12);display:grid;grid-template-columns:34px 1fr;gap:10px;color:var(--sage);font-size:15.5px}
+.list li span{font-family:var(--mono);color:var(--flower);font-size:13px;padding-top:2px}
+.list li b{color:#eef1e8;font-weight:500}
+
+footer{padding:64px 0 80px;border-top:1px solid rgba(185,198,173,.12)}
+.foot{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:end}
+.foot .big{font-family:var(--serif);font-size:34px;font-weight:350;color:#eef1e8;max-width:18em;line-height:1.15}
+.foot .big em{color:var(--flower)}
+.foot .small{font-family:var(--mono);font-size:12.5px;color:#9fb098;text-align:right;line-height:1.9}
+
+/* rosette */
+.rosette{position:absolute;right:-120px;top:-60px;width:520px;opacity:.07;pointer-events:none;z-index:0;animation:sway 18s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}.rosette{animation:none}}
+@media (max-width:900px){
+  .hero,.caat,.sec-head,.honest{grid-template-columns:1fr;gap:36px}
+  .flow{grid-template-columns:1fr 1fr}.faults{grid-template-columns:1fr}
+  .nav-links{display:none}.log li{grid-template-columns:70px 1fr;}.log li .s{display:none}
+  .receipt,.receipt-note{transform:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="leaf" d="M0 0 C7 -14 7 -46 0 -70 C-7 -46 -7 -14 0 0Z"/>
+    <g id="rose">
+      <use href="#leaf" transform="rotate(0)"/><use href="#leaf" transform="rotate(30)"/><use href="#leaf" transform="rotate(60)"/>
+      <use href="#leaf" transform="rotate(90)"/><use href="#leaf" transform="rotate(120)"/><use href="#leaf" transform="rotate(150)"/>
+      <use href="#leaf" transform="rotate(180)"/><use href="#leaf" transform="rotate(210)"/><use href="#leaf" transform="rotate(240)"/>
+      <use href="#leaf" transform="rotate(270)"/><use href="#leaf" transform="rotate(300)"/><use href="#leaf" transform="rotate(330)"/>
+      <g transform="scale(.62) rotate(15)">
+        <use href="#leaf" transform="rotate(0)"/><use href="#leaf" transform="rotate(45)"/><use href="#leaf" transform="rotate(90)"/><use href="#leaf" transform="rotate(135)"/>
+        <use href="#leaf" transform="rotate(180)"/><use href="#leaf" transform="rotate(225)"/><use href="#leaf" transform="rotate(270)"/><use href="#leaf" transform="rotate(315)"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<header class="wrap">
+  <nav>
+    <a class="brand" href="#">
+      <svg viewBox="-80 -80 160 160"><g fill="#b9c6ad"><use href="#rose"/></g><circle r="9" fill="#e9c04a"/></svg>
+      Frailejón Agents
+    </a>
+    <div class="nav-links">
+      <a href="#how">How it works</a><a href="#upgrade">Live upgrade</a><a href="#faults">Failures</a><a href="#mpp">vs. MPP</a>
+      <a href="https://github.com/CoKeFish/frailejon-agents">GitHub</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+<div class="wrap" style="position:relative">
+  <svg class="rosette" viewBox="-80 -80 160 160" aria-hidden="true"><g fill="#dfe4d6"><use href="#rose"/></g></svg>
+  <div class="hero">
+    <div class="reveal">
+      <div class="eyebrow">Caatinga Bounties · Backend, Automation &amp; Agents</div>
+      <h1>Every paid call leaves a receipt the <em>agent can check itself.</em></h1>
+      <p class="lede">An AI agent pays per API call with <b>x402</b> (USDC on Stellar testnet). Each call opens an escrow on a Soroban contract that stores the hash of the request and of the exact response. The agent verifies it from the chain alone, and the service keeps serving while the contract is upgraded with <b>Caatinga</b>.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://github.com/CoKeFish/frailejon-agents">Read the code →</a>
+        <a class="btn" href="https://github.com/CoKeFish/frailejon-agents/tree/main/evidence">Raw evidence from testnet</a>
+      </div>
+      <div class="meta"><span>Soroban · Rust</span><span>Node 22 · TypeScript</span><span>x402 v2</span><span>MCP</span><span>@caatinga/cli 3.14.2</span></div>
+    </div>
+
+    <div class="receipt-stage reveal">
+      <div class="receipt">
+        <h3>Receipt · fx_quote USD→COP</h3>
+        <div class="sub">sla_escrow · stellar testnet</div>
+        <div class="rule"></div>
+        <div class="row"><span class="k">payment</span><span class="v"><a href="https://stellar.expert/explorer/testnet/tx/44a27bcf0672d151efa3cc91c99843423fae45e5ab203386b6a2439204c5e179">44a27bcf0672d151…5367c550</a> <span class="ok">SUCCESS</span></span></div>
+        <div class="row"><span class="k">paid by</span><span class="v">GCUZ6IR7…HAKYNYAX5</span></div>
+        <div class="row"><span class="k">amount</span><span class="v">0.01 USDC</span></div>
+        <div class="row"><span class="k">escrow on</span><span class="v">CCUXZJR6…V6ATF7PM <span style="color:#5a574b">(2 instances ago, via history[])</span></span></div>
+        <div class="row"><span class="k">status</span><span class="v">Settled · refund 0%</span></div>
+        <div class="rule"></div>
+        <div class="row"><span class="k">on-chain hash</span><span class="v">326ffc41411bf3bf42cdb1622b8afe0f4db25c64c1a365c7992e5b0c12088875</span></div>
+        <div class="row"><span class="k">sha256(body)</span><span class="v">326ffc41411bf3bf42cdb1622b8afe0f4db25c64c1a365c7992e5b0c12088875</span></div>
+        <div class="row"><span class="k">payer match</span><span class="v ok">true</span></div>
+        <div class="row"><span class="k">response match</span><span class="v ok">true</span></div>
+        <div class="tamper">one hex digit changed → responseMatches: false · exit 1</div>
+        <div class="stamp">verified<br>without the<br>provider</div>
+      </div>
+      <p class="receipt-note">$ npm run verify -- &lt;tx&gt; &lt;body&gt; · API stopped · evidence/14</p>
+    </div>
+  </div>
+</div>
+
+<section id="how"><div class="wrap">
+  <div class="sec-head reveal">
+    <div><div class="sec-num">01 — HOW IT WORKS</div><h2>Pay, serve, <em>prove.</em></h2></div>
+    <p>The payment rail moves the money. The contract keeps the proof of what was delivered, per call, where neither side can rewrite it.</p>
+  </div>
+  <div class="flow reveal">
+    <div class="step"><div class="n">i</div><h4>Agent pays</h4><p>x402 payment signed by the agent's own key, with a spend cap. Facilitator settles USDC to the provider.</p><span class="tag">@x402/fetch</span></div>
+    <div class="step"><div class="n">ii</div><h4>Escrow opens</h4><p>A durable outbox (UNIQUE on the settlement tx) opens an escrow keyed by that tx, backed by the provider's bond.</p><span class="tag">node:sqlite outbox</span></div>
+    <div class="step"><div class="n">iii</div><h4>Receipt settles</h4><p>Request and response hashes are written on settle. If the operator never settles, anyone can <code>expire</code>: 100% back.</p><span class="tag">sla_escrow.settle / expire</span></div>
+    <div class="step"><div class="n">iv</div><h4>Agent verifies</h4><p>Contract IDs from <code>caatinga.artifacts.json</code>, escrow read on-chain, compared with the body it received. No provider API.</p><span class="tag">npm run verify</span></div>
+  </div>
+</div></section>
+
+<section id="upgrade"><div class="wrap">
+  <div class="sec-head reveal">
+    <div><div class="sec-num">02 — LIVE UPGRADE</div><h2>The contract changed. <em>The service didn't stop.</em></h2></div>
+    <p><code>ctg upgrade sla_escrow</code> while the agent kept paying. The API hot-reloads the artifacts, rebuilds its Caatinga client, and recovers the one call caught between the on-chain swap and the artifacts rewrite.</p>
+  </div>
+  <div class="log reveal">
+    <div class="log-bar"><div class="dots"><i></i><i></i><i></i></div><span>evidence/11-api-during-upgrade.log · 2026-12-11 UTC</span></div>
+    <ol>
+      <li><span class="t">17:49:17</span><span class="s">x402</span><span>paid 0.01 USDC · tx a5e61015… → job queued</span></li>
+      <li class="good"><span class="t">17:49:28</span><span class="s">outbox</span><span>escrow settled on CDJSB3… (ok, refund 0%)</span></li>
+      <li><span class="t">17:49:32</span><span class="s">x402</span><span>paid 0.01 USDC · tx 3b457f10… → job queued</span></li>
+      <li class="hl"><span class="t">17:49:43</span><span class="s">artifacts</span><span>in-place-upgrade 1d1d5b3f → 765cf21f · no restart, client rebuilt</span></li>
+      <li class="warn"><span class="t">17:49:43</span><span class="s">outbox</span><span>TX_OUTCOME_UNKNOWN (simulated on v1, executed on v2) → reconcile, retry in 1s</span></li>
+      <li class="hl"><span class="t">17:49:43</span><span class="s">artifacts</span><span>sla_escrow now reports version() = 2</span></li>
+      <li class="good"><span class="t">17:49:48</span><span class="s">outbox</span><span>same job settled (slow, refund 25%) — recovered in 5 s</span></li>
+      <li class="hl"><span class="t">17:49:43</span><span class="s">mcp</span><span>tools/list_changed · 12 → 13 tools · sla_escrow__receipt appears</span></li>
+      <li class="good"><span class="t">17:49:59</span><span class="s">outbox</span><span>next job settled (stale, refund 50%) · agent loop never stopped</span></li>
+    </ol>
+    <div class="log-foot">Same contract ID before and after. Keeper switched to the new WASM code entry for TTL and expired three abandoned escrows.</div>
+  </div>
+  <div class="chips reveal">
+    <span class="chip"><b>CCUXZJR6…</b> v1 → v2 in place</span>
+    <span class="chip"><b>CAMEKFKI…</b> ctg deploy --upgrade</span>
+    <span class="chip now"><b>CDJSB3SJ…</b> current · v2</span>
+    <span class="chip">5 entries in history[] — old escrows still settle and verify on the instance that holds them</span>
+  </div>
+</div></section>
+
+<section id="faults"><div class="wrap">
+  <div class="sec-head reveal">
+    <div><div class="sec-num">03 — FAILURE, ON PURPOSE</div><h2>Nine ways to break it. <em>Nine passes.</em></h2></div>
+    <p><code>npm run faults</code> runs each scenario live against testnet through an RPC proxy that can go down or hang. Log in <code>evidence/07-fault-injection.log</code>.</p>
+  </div>
+  <div class="faults reveal">
+    <div class="fault"><div class="h"><span>01</span><span class="pass">✔ pass</span></div><h5>RPC down</h5><p>Paid call kept in the outbox, exponential backoff, drains when RPC returns.</p></div>
+    <div class="fault"><div class="h"><span>02</span><span class="pass">✔ pass</span></div><h5>RPC hangs forever</h5><p>Every call has a timeout; /health answers in 4 s; worker never stuck.</p></div>
+    <div class="fault"><div class="h"><span>03</span><span class="pass">✔ pass</span></div><h5>API killed after charging</h5><p>Restart reconciles on the recorded instance and finishes, no double open.</p></div>
+    <div class="fault"><div class="h"><span>04</span><span class="pass">✔ pass</span></div><h5>Same payment twice, at once</h5><p>One 200, one 402, one escrow. Nothing left in an unknown state.</p></div>
+    <div class="fault"><div class="h"><span>05</span><span class="pass">✔ pass</span></div><h5>Replayed payment</h5><p>Rejected by the facilitator; nothing served.</p></div>
+    <div class="fault"><div class="h"><span>06</span><span class="pass">✔ pass</span></div><h5>Forged payment header</h5><p>402, nothing served, no job bound to a payment.</p></div>
+    <div class="fault"><div class="h"><span>07</span><span class="pass">✔ pass</span></div><h5>Duplicate on-chain open</h5><p>Contract returns false; the bond is not locked twice.</p></div>
+    <div class="fault"><div class="h"><span>08</span><span class="pass">✔ pass</span></div><h5>Bond too small</h5><p>503 charged:false before the paywall — never take money you can't back.</p></div>
+    <div class="fault"><div class="h"><span>09</span><span class="pass">✔ pass</span></div><h5>Artifacts half-written</h5><p>Last good snapshot kept; reload when the write completes.</p></div>
+  </div>
+</div></section>
+
+<section id="mpp"><div class="wrap">
+  <div class="sec-head reveal">
+    <div><div class="sec-num">04 — WHERE IT SITS</div><h2>Payments move money. <em>This keeps the proof.</em></h2></div>
+    <p>Stellar's MPP and x402 solve paying, and do it well. We don't compete with them: the receipt layer sits after the payment.</p>
+  </div>
+  <table class="reveal">
+    <thead><tr><th></th><th>x402 alone</th><th>Stellar MPP (charge / session)</th><th>Frailejón Agents</th></tr></thead>
+    <tbody>
+      <tr><td>Pays per call</td><td class="yes">yes</td><td class="yes">yes · session = off-chain vouchers</td><td class="us">yes (x402)</td></tr>
+      <tr><td>What was delivered, on-chain</td><td class="no">no</td><td class="no">no — receipt is a server header</td><td class="us">request + response hash per call</td></tr>
+      <tr><td>Verifiable by the agent alone</td><td class="no">payment only</td><td class="no">payment / channel only</td><td class="us">payment, payer and response</td></tr>
+      <tr><td>Refund if the provider vanishes</td><td class="no">no</td><td class="yes">session: funder refund after wait</td><td class="us">per call: permissionless expire, 100%</td></tr>
+      <tr><td>Survives contract upgrades</td><td class="no">—</td><td class="no">channels are immutable</td><td class="us">in-place and redeploy, via Caatinga history[]</td></tr>
+    </tbody>
+  </table>
+  <div class="honest reveal">
+    <div class="card"><h5>What is guaranteed</h5><ul><li>The payment happened and who made it (from the settlement tx).</li><li>What the provider claims it delivered (response hash, signed by its operator, public).</li><li>Money back if the provider never closes the call before the deadline.</li></ul></div>
+    <div class="card"><h5>What is not (stated plainly)</h5><ul><li>Latency and freshness refunds are measured by the provider: declared, recorded, not proven.</li><li>Two on-chain transactions per call: MPP session is cheaper at volume.</li><li>Testnet only. No real funds.</li></ul></div>
+  </div>
+</div></section>
+
+<section id="caatinga"><div class="wrap">
+  <div class="sec-head reveal">
+    <div><div class="sec-num">05 — BUILT ON CAATINGA</div><h2>No contract ID <em>is typed by hand.</em></h2></div>
+    <p>Deploy, upgrade, smoke and status all go through <code>ctg</code>. Every service reads <code>caatinga.artifacts.json</code> and follows it while running.</p>
+  </div>
+  <div class="caat reveal">
+<pre><span class="c"># deploy, with constructor args and a postDeploy hook</span>
+npx ctg deploy --network testnet --source deployer
+
+<span class="c"># upgrade in place while the agent pays</span>
+<span class="y">SLA_ESCROW_V2=1</span> npx ctg upgrade sla_escrow \
+  --network testnet --source deployer --generate
+
+<span class="c"># assert the new version, inspect the history</span>
+<span class="y">SLA_ESCROW_V2=1</span> npx ctg smoke   <span class="c"># expect equals 2</span>
+npx ctg status · npx ctg inspect sla_escrow
+
+<span class="c"># the agent checks a receipt with the API down</span>
+npm run verify -- &lt;paymentTx&gt; &lt;response&gt;</pre>
+    <ul class="list">
+      <li><span>A</span><div><b>Artifacts as source of truth.</b> Hot reload with a last-good snapshot; IDs resolved through <code>@caatinga/core</code> and <code>@caatinga/client</code>.</div></li>
+      <li><span>B</span><div><b>history[] put to work.</b> Escrows settle on the instance that opened them; receipts verify two redeploys back.</div></li>
+      <li><span>C</span><div><b>Keeper that follows upgrades.</b> Extends instance and the <em>new</em> WASM code TTL, flags on-chain drift.</div></li>
+      <li><span>D</span><div><b>MCP from the on-chain spec.</b> Tools rebuilt on upgrade; v2-only functions appear without a restart.</div></li>
+      <li><span>E</span><div><b>21-entry friction log,</b> checked against Caatinga's source, with upstream issues linked.</div></li>
+    </ul>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap foot">
+  <div class="big">Named after the <em>frailejón</em>, the páramo plant that keeps its old leaves as a record of every season.</div>
+  <div class="small">Team Frailejón · Latam Caatinga Bounties<br>GrantFox × NearX Labs × Stellar<br><a href="https://github.com/CoKeFish/frailejon-agents">github.com/CoKeFish/frailejon-agents</a></div>
+</div></footer>
+
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
