@@ -1,0 +1,3 @@
+setup:
+  - project: stellar-contratos
+    config: dev_frailejon_agents
