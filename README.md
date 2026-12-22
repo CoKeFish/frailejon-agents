@@ -3,7 +3,7 @@
 Submission by team **Frailejón** to the *Backend, Automation & Agents* bounty of Latam Caatinga Bounties
 (GrantFox × NearX Labs × Stellar). **Testnet only, no real funds.**
 
-**Project page:** https://frailejon.suchima.com · **Demo video (2:30):** https://youtu.be/nwAty2PDRJM (mirror: https://frailejon.suchima.com/demo.mp4)
+**Project page:** https://frailejon-agents.vercel.app · **Demo video (2:30):** https://youtu.be/nwAty2PDRJM (mirror: https://frailejon-agents.vercel.app/demo.mp4)
 
 An AI agent pays for an API call with **x402** (USDC on Stellar testnet). Every paid call is backed by a
 Soroban **SLA escrow**: the provider keeps a bond on-chain, and if the answer was slow or stale the
@@ -50,7 +50,7 @@ Why it is not just another paywall, and who else does something similar: [`docs/
 | Runnable backend service + startup instructions | `npm run api`, `npm run keeper`, `npm run mcp` | [Quick start](#quick-start) below |
 | Contract deployment config and artifacts | `caatinga.config.ts`, `caatinga.artifacts.json` (with `history[]` of both upgrades) | `npm run status` |
 | Public GitHub repo | this repository | — |
-| Demo video ≤ 3 min | https://youtu.be/nwAty2PDRJM (2:30, narrated walkthrough of the testnet evidence; mirror: https://frailejon.suchima.com/demo.mp4) | project page: https://frailejon.suchima.com |
+| Demo video ≤ 3 min | https://youtu.be/nwAty2PDRJM (2:30, narrated walkthrough of the testnet evidence; mirror: https://frailejon-agents.vercel.app/demo.mp4) | project page: https://frailejon-agents.vercel.app |
 | Receipts verifiable without the provider | `src/lib/verify.ts`, `scripts/verify-receipt.ts`, `scripts/agent-loop.ts` (the agent checks every receipt on-chain) | `evidence/14-verify-receipt-without-provider.txt`: a payment two instances back verified with the API down; a one-digit change in the response is rejected |
 | Caatinga friction log | [`docs/friction-log.md`](docs/friction-log.md) (21 entries; 4 linked to open upstream issues, the rest checked against Caatinga's source) | — |
 
